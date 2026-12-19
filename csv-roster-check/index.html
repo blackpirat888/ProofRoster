@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title data-en="How to Check a Team Jersey or Engraving CSV Roster Before Printing" data-ru="Как проверить CSV перед печатью формы или гравировкой">How to Check a Team Jersey or Engraving CSV Roster Before Printing</title>
+<meta name="description" content="A practical CSV guide with examples for jersey numbers, engraving limits, stock totals and client approval." data-en="A practical CSV guide with examples for jersey numbers, engraving limits, stock totals and client approval." data-ru="Примеры CSV и проверка номеров, длины гравировки, количества заготовок и согласования.">
+<link rel="canonical" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/">
+<link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=en">
+<link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=ru">
+<link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2235%22%20height%3D%2238%22%20viewBox%3D%220%200%2036%2038%22%3E%3Cpath%20d%3D%22M3%206Q3%202%207%202H25L33%2010V31Q33%2035%2029%2035H7Q3%2035%203%2031Z%22%20fill%3D%22%232563EB%22%2F%3E%3Cpath%20d%3D%22M25%202V9Q25%2011%2027%2011H33Z%22%20fill%3D%22%2391C7FF%22%2F%3E%3Cpath%20d%3D%22M10%2018L15%2023L26%2012%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M11%2028H24%22%20stroke%3D%22%2395C8FF%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="../styles.css">
+
+<script defer src="../app.js"></script>
+</head>
+<body data-page="guide" spellcheck="false">
+<header class="sitehead">
+ <div class="wrap headinner">
+  <a class="brand" href="../index.html" data-local><svg aria-hidden="true" width="35" height="38" viewBox="0 0 36 38"><path d="M3 6Q3 2 7 2H25L33 10V31Q33 35 29 35H7Q3 35 3 31Z" fill="#2563EB"/><path d="M25 2V9Q25 11 27 11H33Z" fill="#91C7FF"/><path d="M10 18L15 23L26 12" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 28H24" stroke="#95C8FF" stroke-width="2.2" stroke-linecap="round"/></svg>ProofRoster</a>
+  <nav><a class="" href="../index.html" data-local><span lang="en">Workspace</span><span lang="ru">Проверка</span></a><a class="active" href="../csv-roster-check/index.html" data-local><span lang="en">CSV guide</span><span lang="ru">Справка</span></a><a class="" href="../index.html#pricing" data-local><span lang="en">Pricing</span><span lang="ru">Тарифы</span></a></nav>
+  <div class="headtools">
+   <span class="local"><i data-icon="shield" aria-hidden="true"></i><span lang="en">Local only</span><span lang="ru">Локально</span></span>
+   <div class="languages"><button data-lang="en">EN</button><button data-lang="ru">RU</button></div>
+   <button class="tool" id="theme"></button>
+  </div>
+ </div>
+</header>
+
+<main class="wrap prose">
+<article class="panel">
+<h1><span lang="en">How to Check a Team Jersey or Engraving CSV Roster Before Printing</span><span lang="ru">Как проверить CSV со списком для формы или гравировки до печати</span></h1>
+<p><span lang="en">Start with the original sheet. Set the number column to text before typing 00 or 07. Once a spreadsheet has saved 7, only the client can confirm which version belongs on the shirt.</span><span lang="ru">Возьмите исходную таблицу. Задайте текстовый формат столбцу номеров до ввода 00 и 07. Если в файле уже осталось 7, уточните у клиента, какой номер печатать.</span></p>
+<h2><span lang="en">1. Keep one item per row</span><span lang="ru">1. Одна позиция в каждой строке</span></h2>
+<p><span lang="en">Copy a range from Sheets or Excel. You can also export CSV or TSV in UTF-8 or Windows-1251. Include the team when two squads use the same numbers. Put quotes around values with a separator.</span><span lang="ru">Скопируйте диапазон из Excel или Google Таблиц. Можно сохранить CSV или TSV в UTF-8 или Windows-1251. Для разных команд с одинаковыми номерами добавьте столбец команды. Значение с разделителем заключите в кавычки.</span></p>
+<pre lang="en">Name,Number,Size,Team,Qty
+MILLER,07,M,North,1
+IVАNOV,7,XS,North,1
+ANDERSON,07,L,South,1</pre>
+<pre lang="ru">Фамилия,Номер,Размер,Команда,Количество
+МИЛЛЕР,07,M,Север,1
+ИВAНОВ,7,XS,Север,1
+АНДЕРСОН,07,L,Юг,1</pre>
+<p><span lang="en">Paste this example and confirm the column mapping. The second surname mixes scripts. Restoring its zero would also create a duplicate in North. The 07 in South is independent.</span><span lang="ru">Вставьте пример и проверьте назначение столбцов. Во второй фамилии смешаны алфавиты. Если вернуть ноль, в команде «Север» появится дубль. Номер 07 в команде «Юг» проверяется отдельно.</span></p>
+<h2><span lang="en">2. Set the width and quantity checks</span><span lang="ru">2. Настройте лимиты и сверьте количество</span></h2>
+<p><span lang="en">For jerseys, check names over 10 characters on small sizes and over 14 on adult sizes. Set a separate limit per engraving line. These are character counts. Test the actual lettering at print size in your artwork software.</span><span lang="ru">По умолчанию для маленьких размеров проверяем фамилии длиннее 10 символов, для взрослых длиннее 14. Для плашки настройте предел на каждую строку. Проверьте реальную ширину в макете с выбранным шрифтом.</span></p>
+<pre lang="en">Line 1;Line 2;Line 3;Qty
+"Design; Team A";Winner;2027;2
+Engineering;Finalist;2027;1</pre>
+<pre lang="ru">Строка 1;Строка 2;Строка 3;Количество
+"Дизайн; команда А";Победитель;2027;2
+Разработка;Финалист;2027;1</pre>
+<p><span lang="en">Here two rows require three blanks. Enter 3 as the invoice quantity in Check rules. Review the stock breakdown before ordering blanks. When no quantity column is mapped, each row counts once.</span><span lang="ru">Здесь на две строки нужны три заготовки. Укажите 3 в поле количества по счёту в правилах. Сверьте сводку до закупки. Без столбца количества каждая строка считается одной единицей.</span></p>
+<h2><span lang="en">3. Get approval for the exact revision</span><span lang="ru">3. Согласуйте конкретную версию</span></h2>
+<p><span lang="en">Resolve flagged cells and export the corrected CSV. Share the proof link privately with the authorized reviewer, or print the approval sheet. Ask for the revision code with the reply. After edits, issue a fresh proof and check the new code before production.</span><span lang="ru">Исправьте отмеченные ячейки и сохраните CSV. Передайте ссылку только ответственному за согласование или распечатайте лист. Попросите вернуть код ревизии вместе с ответом. После изменений повторите согласование и перед производством сверьте новый код.</span></p>
+<a class="btn main" href="../index.html" data-local><span lang="en">Open roster preflight</span><span lang="ru">Проверить тираж</span><i data-icon="right" aria-hidden="true"></i></a>
+</article></main>
+<footer class="wrap bottom">
+ <span>© 2026 <a href="https://blackpirat888.github.io/">Colibri Labs</a></span>
+ <a href="../index.html" data-local>ProofRoster</a>
+ <a href="../csv-roster-check/index.html" data-local><span lang="en">CSV guide</span><span lang="ru">Проверка CSV</span></a>
+ <a href="../legal/index.html" data-local><span lang="en">Privacy &amp; terms</span><span lang="ru">Конфиденциальность и условия</span></a>
+</footer>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

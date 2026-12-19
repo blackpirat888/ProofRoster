@@ -1,0 +1,22 @@
+# ProofRoster / Тираж
+
+> Colibri Labs provides free, browser-based roster preflight and client sign-off for personalized jerseys, corporate apparel and engraved awards. The application operates on the device and has no roster upload API.
+
+## Product facts
+
+- Languages: English and Russian. Price: $0 for preflight, proof links and printable sheets.
+- Input: CSV or TSV (UTF-8 or Windows-1251), pasted spreadsheet ranges, editable cells.
+- Checks: leading zeros, spreadsheet date conversions, duplicate numbers by team, duplicate rows, mixed Cyrillic and Latin characters, length by size, quantity, case and whitespace.
+- Output: blank stock breakdown, corrected CSV, illustrative vector proof cards, client review links and a printable approval sheet.
+- A client link carries compressed data in its URL fragment. Anyone with the link can read that data. The short SHA-256 revision code identifies an order version and does not authenticate a person.
+- The review page has no public roster. A review requires a complete client-supplied fragment.
+- Publisher: Colibri Labs. Contact: blackpirat888@gmail.com
+
+## Pages
+
+- [Roster preflight](https://blackpirat888.github.io/ProofRoster/)
+- [Проверка тиража](https://blackpirat888.github.io/ProofRoster/?lang=ru)
+- [CSV guide and examples](https://blackpirat888.github.io/ProofRoster/csv-roster-check/)
+- [Client review](https://blackpirat888.github.io/ProofRoster/proof/)
+- [Privacy policy and terms](https://blackpirat888.github.io/ProofRoster/legal/)
+
