@@ -1,15 +1,15 @@
-# ProofRoster / Тираж
+# ProofRoster / Тираж (v2.0)
 
-> Colibri Labs provides free, browser-based roster preflight and client sign-off for personalized jerseys, corporate apparel and engraved awards. The application operates on the device and has no roster upload API.
+> Colibri Labs provides free, offline-first browser preflight, blank stock calculation, and client sign-off for custom sportswear, corporate merch, workwear, and engraved awards. Everything runs locally on the device (`connect-src 'none'`) with zero roster upload APIs.
 
 ## Product facts
 
-- Languages: English and Russian. Price: $0 for preflight, proof links and printable sheets.
-- Input: CSV or TSV (UTF-8 or Windows-1251), pasted spreadsheet ranges, editable cells.
-- Checks: leading zeros, spreadsheet date conversions, duplicate numbers by team, duplicate rows, mixed Cyrillic and Latin characters, length by size, quantity, case and whitespace.
-- Output: blank stock breakdown, corrected CSV, illustrative vector proof cards, client review links and a printable approval sheet.
-- A client link carries compressed data in its URL fragment. Anyone with the link can read that data. The short SHA-256 revision code identifies an order version and does not authenticate a person.
-- The review page has no public roster. A review requires a complete client-supplied fragment.
+- Languages: English and Russian. Price: $0 for preflight, vector cards, proof links, and printable sign-off sheets.
+- 10 Supported Templates: Jersey (`team`), Basketball Tank (`tank`), Wrestling Singlet (`wrestle`), Hockey Jersey (`hockey`), T-Shirt (`tee`), Polo (`polo`), Hoodie (`hoodie`), Hi-Vis Safety Vest (`vest`), Work Jacket (`jacket`), and Engraved Plaque (`plate`).
+- Input: CSV or TSV (`UTF-8` or `Windows-1251`), pasted Excel/Sheets ranges, direct cell editing, 1-click demo clear with Undo (`Ctrl+Z`).
+- Checks: leading-zero drops (`7` -> `07`), Excel date traps without false positives on GOST sizes (`48-50/170-176`), duplicate numbers per squad, NFHS/NCAA `0` + `00` basketball conflicts, optional NFHS (`0–5` digits) and FIVB (`1–20`) league rules, UWW 3-letter NOC codes and Red/Blue/Pair (`×2` blanks) wrestling singlets, GOST 31399-2009 dual-size steps, mixed Cyrillic/Latin homoglyphs, fabric/ink contrast, length by garment size, and invoice totals.
+- Output: blank stock breakdown by size/height/fit/color/corner, formula-safe CSV export, standalone 1.5–2.4 KB vector proof cards (front & back), `#v1.` / `#v2.` compressed client review links (up to 50 rows), and A4 / US Letter printable sign-off sheets.
+- Privacy: Columns marked Ignore and local athlete weight are excluded from client links. URL `#` fragments stay out of HTTP requests, are readable by anyone with the link, and cannot be revoked. The 8-hex `SHA-256` revision code (`PROOF-XXXXXXXX-NNPCS`) verifies order version integrity and does not authenticate personal identity.
 - Publisher: Colibri Labs. Contact: blackpirat888@gmail.com
 
 ## Pages
@@ -19,4 +19,3 @@
 - [CSV guide and examples](https://blackpirat888.github.io/ProofRoster/csv-roster-check/)
 - [Client review](https://blackpirat888.github.io/ProofRoster/proof/)
 - [Privacy policy and terms](https://blackpirat888.github.io/ProofRoster/legal/)
-
