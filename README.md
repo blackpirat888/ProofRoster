@@ -1,3 +1,7 @@
+# Версия 2.0 · Автономный прототип
+
+Откройте [изменения v2](V2.md) и [галерею](gallery.html). Ниже сохранена базовая инструкция первой версии.
+
 # ProofRoster / Тираж
 
 **Colibri Labs** · Free preflight and client sign-off for team jerseys, corporate apparel and engraved awards.  
@@ -14,7 +18,7 @@
 
 ### Run locally
 
-Extract the entire archive and open [index.html](index.html) in a modern browser. No build step, server, dependencies, account or API keys are needed. The interface automatically starts in RU or EN based on your browser locale (or `?lang=ru` / `?lang=en`) and can be toggled at any time. The app remembers language and theme where browser storage is available.
+Extract the entire archive and open [index.html](index.html) in a modern browser. No build step, server, dependencies, account or API keys are needed. English is the initial language. Switch to RU at any time. The app remembers language and theme where browser storage is available.
 
 1. Pick a sample or paste a range with Ctrl+V or ⌘V. You can also drop a CSV or TSV from Excel or Sheets. Import supports commas, semicolons, tabs, multiline quoted cells, UTF-8 and Windows-1251. Files are limited to 5 MB, 5,000 data rows and 50 columns.
 2. Confirm column assignments and product type. Use Ignore for private fields. A missing quantity column defaults to one unit per row. Use the team column to distinguish squads. Enter the optional invoice total under **Check rules**.
@@ -43,7 +47,7 @@ Links allow up to 50 rows, 7,600 URL characters and 256 KiB before compression. 
 
 ### Локальная работа
 
-Распакуйте папку целиком и откройте [главную страницу](index.html) в современном браузере. Сборка, сервер, аккаунт и ключи не нужны. При первом запуске язык (`RU` или `EN`) определяется по языку браузера или параметру `?lang=`, а кнопки **EN / RU** переключают интерфейс в 1 клик без потери данных. Браузер запоминает только язык и тему, если доступно локальное хранилище.
+Распакуйте папку целиком и откройте [главную страницу](index.html) в современном браузере. Сборка, сервер, аккаунт и ключи не нужны. При первом запуске включён английский язык. Кнопка **RU** переключает интерфейс без потери текущих данных. Браузер запоминает только язык и тему, если доступно локальное хранилище.
 
 1. Откройте пример или вставьте диапазон через Ctrl+V либо ⌘V. Можно перетащить файл CSV или TSV из Excel или Google Таблиц. Поддерживаются UTF-8, Windows-1251, запятая, точка с запятой, табуляция, кавычки и многострочные ячейки. Лимиты импорта составляют 5 МБ, 5 000 строк данных и 50 столбцов.
 2. Проверьте роли столбцов и тип изделия. Лишние данные пометьте «Пропустить». Без столбца количества одна строка означает одну единицу. Назначьте столбец команды, если номера могут повторяться в разных группах. В правилах можно указать количество по счёту.

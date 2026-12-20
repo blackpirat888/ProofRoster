@@ -64,14 +64,14 @@
 <main class="wrap">
  <section class="intro">
   <div><h1><span lang="en">Roster preflight</span><span lang="ru">Проверка тиража</span></h1>
-  <p><span lang="en">ProofRoster checks jerseys, merch and engraving lists for duplicates, lost zeros and mixed alphabets. Free ($0), in your browser. No roster uploads.</span><span lang="ru">ProofRoster находит дубли, потерянные нули и смешение алфавитов в списках для формы, мерча и гравировки. Бесплатно ($0), в браузере, без загрузки списков в облако.</span></p></div>
+  <p><span lang="en">Check names, sizes and numbers before printing. Free and local to this tab.</span><span lang="ru">Проверьте имена, размеры и номера перед печатью. Бесплатно, прямо в браузере.</span></p></div>
   <div class="actions"><button id="paste" class="btn"><i data-icon="paste" aria-hidden="true"></i><span lang="en">Paste data</span><span lang="ru">Вставить данные</span></button><button id="import" class="btn main"><i data-icon="upload" aria-hidden="true"></i><span lang="en">Import CSV / TSV</span><span lang="ru">Импорт CSV / TSV</span></button></div>
   <input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" id="file" hidden>
  </section>
  <div id="samples" class="samples"></div>
  <section id="desk">
   <div class="job">
-   <div class="jobname"><button id="rename"></button><span id="demoTag"><span lang="en">Demo</span><span lang="ru">Демо</span></span></div>
+   <div class="jobname"><button id="rename"></button><span id="demoTag"><span lang="en">Demo</span><span lang="ru">Демо</span></span><button id="fresh"></button></div>
    <div class="actions"><button class="btn bare" id="rules"><i data-icon="sliders" aria-hidden="true"></i><span lang="en">Check rules</span><span lang="ru">Правила</span></button><button class="btn" id="print"><i data-icon="printer" aria-hidden="true"></i><span lang="en">Print / PDF</span><span lang="ru">Печать / PDF</span></button><button class="btn main" id="share"><i data-icon="link" aria-hidden="true"></i><span lang="en">Copy proof link</span><span lang="ru">Ссылка для клиента</span></button></div>
   </div>
   <div id="notice" aria-live="polite"></div>
@@ -91,7 +91,7 @@
    <aside>
     <section class="panel preview">
      <div class="paneltop"><h2><i data-icon="eye" aria-hidden="true"></i><span lang="en">Live preview</span><span lang="ru">Предпросмотр</span></h2><div class="row" id="stepper"></div></div>
-     <div id="canvas"></div>
+     <div id="views"></div><div id="canvas"></div>
      <button id="gallery" class="textbtn"><i data-icon="grid" aria-hidden="true"></i><span lang="en">View all proofs</span><span lang="ru">Все карточки</span> <span id="cardCount"></span></button>
     </section>
     <section class="panel stock">
@@ -108,7 +108,7 @@
   <div class="overflow"><table class="compare">
   <thead><tr><th><span lang="en">Workflow</span><span lang="ru">Процесс</span></th><th>ProofRoster</th><th>Excel + WhatsApp</th><th>Printavo / shopVOX</th></tr></thead>
   <tbody>
-   <tr><th><span lang="en">Monthly cost</span><span lang="ru">В месяц</span></th><td>$0</td><td><span lang="en">Existing licenses + staff time</span><span lang="ru">Лицензии и время сотрудников</span></td><td><span lang="en">From $109 · can exceed $300 with extras</span><span lang="ru">От $109 · с дополнениями свыше $300</span></td></tr>
+   <tr><th><span lang="en">Monthly cost</span><span lang="ru">В месяц</span></th><td>$0</td><td><span lang="en">Existing licenses + staff time</span><span lang="ru">Лицензии и время сотрудников</span></td><td><span lang="en">See vendor plans</span><span lang="ru">См. тарифы поставщиков</span></td></tr>
    <tr><th><span lang="en">Roster checks</span><span lang="ru">Проверка списка</span></th><td><span lang="en">Automatic, in this tab</span><span lang="ru">Автоматически в браузере</span></td><td><span lang="en">Manual or custom formulas</span><span lang="ru">Вручную или формулами</span></td><td><span lang="en">Depends on shop setup</span><span lang="ru">Зависит от настроек цеха</span></td></tr>
    <tr><th><span lang="en">Client sign-off</span><span lang="ru">Согласование</span></th><td><span lang="en">Per-item link or signed sheet</span><span lang="ru">По карточкам или на бумаге</span></td><td><span lang="en">Messages and attachments</span><span lang="ru">Чат и вложения</span></td><td><span lang="en">Online approval workflow</span><span lang="ru">Онлайн-согласование</span></td></tr>
    <tr><th><span lang="en">Job management</span><span lang="ru">Управление заказами</span></th><td><span lang="en">One roster at a time</span><span lang="ru">Один тираж за раз</span></td><td><span lang="en">Your own files</span><span lang="ru">Ваши таблицы</span></td><td><span lang="en">Cloud job tracking and quoting</span><span lang="ru">Учёт заказов и расчёт цен в облаке</span></td></tr>
@@ -119,7 +119,7 @@
 <div id="drop" hidden><i data-icon="upload" aria-hidden="true"></i><span lang="en">Drop your CSV or TSV here</span><span lang="ru">Перетащите CSV или TSV сюда</span></div>
 <section id="paper"></section>
 <footer class="wrap bottom">
- <span>© 2026 <a href="https://blackpirat888.github.io/">Colibri Labs</a></span>
+ <span>© 2026 Colibri Labs</span>
  <a href="./index.html" data-local>ProofRoster</a>
  <a href="./csv-roster-check/index.html" data-local><span lang="en">CSV guide</span><span lang="ru">Проверка CSV</span></a>
  <a href="./legal/index.html" data-local><span lang="en">Privacy &amp; terms</span><span lang="ru">Конфиденциальность и условия</span></a>

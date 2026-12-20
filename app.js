@@ -5,7 +5,7 @@ const BASE_URL = "https://blackpirat888.github.io/ProofRoster";
 const MAX_ROWS = 5000, MAX_COLS = 50, MAX_BYTES = 5 * 1024 * 1024;
 const MAX_URL = 7600, MAX_PROOF = 256 * 1024;
 const defaults = {small:10, adult:14, plate:24, invoice:''};
-const modes = ['team','hoodie','plate'];
+
 const fields = {
   name:['Name','Имя'], number:['Number','Номер'], size:['Size','Размер'],
   role:['Role','Роль'], team:['Team','Команда'], qty:['Qty','Кол-во'],
@@ -39,10 +39,110 @@ const alias = {
   line2:'line 2|line2|engraving 2|engraving line 2|text 2|строка 2|строка2|гравировка 2|текст 2|2 строка|вторая строка',
   line3:'line 3|line3|engraving 3|engraving line 3|text 3|строка 3|строка3|гравировка 3|текст 3|3 строка|третья строка'
 };
+// New product profiles. Raw input stays available in the workspace.
+const original=['team','hoodie','plate'];
+const newModes=['tee','tank','wrestle','vest','jacket','polo','hockey'];
+const isWork=m=>m==='vest'||m==='jacket';
+const isSlim=m=>m==='wrestle'||m==='tank';
+const modeLabels={team:['Jersey','Джерси'],hoodie:['Hoodie','Худи'],plate:['Plaque','Плашка'],
+  tee:['T-shirt','Футболка'],polo:['Polo','Поло'],tank:['Tank top','Майка'],wrestle:['Wrestling singlet','Борцовское трико'],
+  vest:['Hi-vis vest','Жилет СОП'],jacket:['Work jacket','Куртка ИТР'],hockey:['Hockey jersey','Хоккейный свитер']};
+const modes=[...newModes,...original];
+const groups=[['Merch','Мерч','tee','polo','hoodie'],['Sports','Спорт','team','tank','wrestle','hockey'],['Workwear','Спецодежда','vest','jacket'],['Awards','Награды','plate']];
+Object.assign(fields,{noc:['Code','Код'],corner:['Corner','Угол'],height:['Height','Рост'],weight:['Weight, kg','Вес, кг'],badge:['Chest','На груди'],ink:['Ink','Печать'],side:['Print side','Сторона']});
+Object.assign(templates,{tee:['name','number','badge','size','fit','color','qty'],polo:['name','badge','size','fit','color','qty'],
+  tank:['name','number','size','team','color','qty'],wrestle:['name','noc','weight','size','corner','qty'],
+  vest:['name','dept','size','height','qty'],jacket:['name','dept','size','height','qty'],hockey:['name','number','size','role','team','color','qty']});
+Object.assign(alias,{noc:'noc|code|код|код страны|код клуба|страна|country|country code|нок',
+ corner:'corner|set|угол|комплект|угол комплект',height:'рост|рост см|height|height cm|ростовка см',
+ weight:'weight|weight kg|вес|вес кг|весовая категория',badge:'chest|badge|шеврон|на груди|грудь',
+ ink:'ink|print color|печать|цвет печати',side:'side|print side|сторона|сторона нанесения'});
+alias.dept+='|бригада|служба|текст на спине';
+alias.name+='|нагрудный шеврон';
+alias.size+='|размер рост|размер и рост';
+const sizeText=v=>sizeCode(v).replace(/[‐‑‒–—−]/g,'-').replace(/\s*([/-])\s*/g,'$1');
+function dimensions(r) {
+  const s=sizeText(r.size), h=sizeText(r.height).replace('/','-');
+  const m=/^(\d{2}(?:-\d{2})?)\/(\d{3}(?:[-/]\d{3})?)$/.exec(s);
+  const width=m?m[1]:s, inner=m?m[2].replace('/','-'):'', height=h||inner;
+  const between=(x,lo,hi)=>{const p=x.split('-').map(Number);return p.length<=2&&p.every(n=>n>=lo&&n<=hi)&&(p.length===1||p[0]<p[1]);};
+  const sizeOK=validSize(width)||(/^\d{2}-\d{2}$/.test(width)&&between(width,20,99));
+  const heightOK=(!height||(/^\d{2,3}(-\d{2,3})?$/.test(height)&&between(height,80,230)))&&!(h&&inner&&inner!==h);
+  return {width,height,inner,sizeOK,heightOK,key:width+(height?'/'+height:'')};
+}
+function corner(v) {
+ const c=caps(v).replace(/\s/g,'');
+ if(['RB','R+B','ПАРА','КОМПЛЕКТ','ОБА','PAIR','SET','RED+BLUE','RED+BLUESET','К+С','КРАСНЫЙ+СИНИЙ','КРАСНЫЙ/СИНИЙ'].includes(c))return 'RB';
+ if(['R','К','RED','КРАСНЫЙ','КРАСНЫЙУГОЛ'].includes(c))return 'R';
+ return ['B','С','BLUE','СИНИЙ','СИНИЙУГОЛ'].includes(c)?'B':'';
+}
+function faces(v) {
+ const c=caps(v);
+ return !c||['BOTH','FB','ОБЕ','ОБЕ СТОРОНЫ'].includes(c)?'FB':['ГРУДЬ','F','FRONT'].includes(c)?'F':['СПИНА','B','BACK'].includes(c)?'B':'';
+}
+const palette={
+  BLUE:'#2454cb','СИНИЙ':'#2454cb','СИНЯЯ':'#2454cb',NAVY:'#1a3059','ИНДИГО':'#273a94','ТЁМНО-СИНИЙ':'#1a3059',
+  BLACK:'#20232e','ЧЁРНЫЙ':'#20232e','ЧЕРНЫЙ':'#20232e',WHITE:'#f4f7fc','БЕЛЫЙ':'#f4f7fc',
+  'МЯТА':'#54d6bd','ГРАФИТ':'#374256',GRAPHITE:'#374256','ЗЕЛЁНЫЙ':'#097561',GREEN:'#097561',
+  'ЛАЙМ':'#cdf445',LIME:'#cdf445','ЗОЛОТО':'#f2ce70',GOLD:'#f2ce70','КРАСНЫЙ':'#d62945',RED:'#d62945',MINT:'#54d6bd'
+};
+const pigment=v=>{const s=caps(v);return /^#[\dA-F]{6}$/.test(s)?s:Object.hasOwn(palette,s)?palette[s]:'';};
+const lightness=h=>[1,3,5].reduce((l,n,i)=>{const x=parseInt(h.slice(n,n+2),16)/255;return l+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);},0);
+const cloth=(mode,r,angle)=>mode==='wrestle'?(angle==='R'?'#ce203d':'#1856d9'):pigment(r.color)||(r.color?'#748296':({tee:'#2454cb',polo:'#116c63',tank:'#204bb4',vest:'#d9f62f',jacket:'#294067',hockey:'#173c7a'})[mode]);
+const defaultLimits=mode=>({...defaults,...(isSlim(mode)?{small:8,adult:10}:isWork(mode)||mode==='polo'?{small:10,adult:12}:{})});
+function example(mode) {
+ const title={wrestle:'Алматы · U17',tee:'Vector Run Club',tank:'Astana Hoops',polo:'Forma Coffee',vest:'СеверСтрой · Смена 2',jacket:'Алатау · Служба ИТР',hockey:'ХК Урал · Смена А'}[mode];
+ const names=['SULTANOV','KIM','АLIYEV','BAYEV','NURMAGAMBETOV','ORLOV','TAN','ZHAN','SADYKOV','PETROV'];
+ const s=['M','S','M','L','XS','M','XL','L','S','M'];
+ const w=['74','57','65','79','48','70','92','86','57','74'];
+ const staff=['А. НҰРОВ','Д. КИМ','А. СЕЙІТОВ','И. КАРИМОВ','Е. БЕЛОВ','М. ӘЛИЕВ','К. ОРЛОВ','С. БEКОВ','Р. ЖАНОВ','А. СЕРІК'];
+ const rows=names.map((a,i)=>{
+   if(mode==='wrestle')return [a,i===6?'KZ':'KAZ',w[i],s[i],['Пара','Пара','Синий','Пара','Красный','Пара','Пара','Синий','Красный','Пара'][i],'1'];
+   if(isWork(mode))return [staff[i],['ИНЖЕНЕР','МАСТЕР','ГЕОДЕЗИСТ','БРИГАДИР','ОХРАНА','ТЕХНАДЗОР','ЭЛЕКТРИК','МЕХАНИК','МОНТАЖНИК','ПРОРАБ'][i],
+     ['48-50','44-46','52-54','48-50','56-58','52-54','48-50','44-46','52-54','48-50'][i],
+     ['170-176','170-176','182-188','182-188','182-188','170-176','','170-176','182-188','170-176'][i],i===0||i===2?'2':'1'];
+   const name=['MORGAN','LEE','PARК','RIVERA','KIM','HUGHES','DIAZ','GARCIA','CLARK','WILSON'][i];
+   if(mode==='hockey')return [name,['91','17','08','29','7','29','44','13','01','88'][i],s[i],['C','','A','','','','','','G',''][i],'УРАЛ',['Синий','Белый','Синий','Тёмно-синий','Синий','Белый','Синий','Синий','Белый','Тёмно-синий'][i],'1'];
+   return [name,mode==='polo'?'FORMA':['27','09','18','5','12','08','12','19','11','02'][i],...(mode==='tee'?['VECTOR']:[]),s[i],mode==='tank'?'ASTANA':['Унисекс','Женский','Мужской'][i%3],
+     ['Синий','Графит','Белый','Мята','Чёрный','Синий','Синий','Белый','Графит','Чёрный'][(i+(mode==='polo'?3:0))%10],i===5?'3':'1'];
+ });
+ return {mode,title,rows,roles:[...templates[mode]],headers:[],allowed:[],rules:defaultLimits(mode),demo:true};
+}
+// v2 changes only the wire representation. The revision still covers the expanded, client-visible model.
+const roleCodes=['name','number','size','role','team','qty','dept','fit','color','line1','line2','line3','noc','corner','height','badge','ink','side'];
+const modeCodes=['team','hoodie','plate','tee','tank','wrestle','vest','jacket','polo','hockey'];
+const needsV2=m=>!original.includes(m[0])||m[2].some(k=>roleCodes.indexOf(k)>11);
+function encode2([mode,title,keys,rows]) {
+ const columns=keys.map((k,j)=>{
+   const values=rows.map(r=>r[j]), dict=[...new Set(values)];
+   if(dict.length===1)return values[0];
+   const alt=[dict,values.map(x=>dict.indexOf(x))];
+   return JSON.stringify(alt).length<JSON.stringify(values).length?alt:values;
+ });
+ return [modeCodes.indexOf(mode),title,keys.map(k=>roleCodes.indexOf(k)),rows.length,columns];
+}
+function decode2(w) {
+ if(!Array.isArray(w)||w.length!==5)throw Error('invalid');
+ const [i,title,ids,n,cols]=w;
+ if(!Number.isInteger(i)||typeof title!=='string'||!Number.isInteger(n)||n<1||n>50||!Array.isArray(ids)||ids.length>roleCodes.length||!ids.every(x=>Number.isInteger(x)&&roleCodes[x])||!Array.isArray(cols)||cols.length!==ids.length)throw Error('invalid');
+ let budget=MAX_PROOF;
+ const rows=Array.from({length:n},(_,j)=>cols.map(c=>{
+    let x;
+    if(typeof c==='string')x=c;
+    else if(Array.isArray(c)&&Array.isArray(c[0])&&c.length===2&&Array.isArray(c[1])&&c[1].length===n&&Number.isInteger(c[1][j]))x=c[0][c[1][j]];
+    else if(Array.isArray(c)&&c.length===n)x=c[j];
+    if(typeof x!=='string'||(budget-=x.length)<0)throw Error('invalid');
+    return x;
+ }));
+ const m=[modeCodes[i],title,ids.map(k=>roleCodes[k]),rows];
+ if(utf8.encode(JSON.stringify(m)).length>MAX_PROOF)throw Error('invalid');
+ return m;
+}
+
 function mapHeaders(headers) {
   const seen = new Set();
   return headers.map(h => {
-    const s = trim(h.toLowerCase().replace(/[._/-]/g,' '));
+    const s = trim(h.toLowerCase().replace(/[.,_/-]/g,' '));
     const k = Object.keys(alias).find(k => alias[k].split('|').includes(s));
     if (!k || seen.has(k)) return 'skip';
     seen.add(k);
@@ -124,22 +224,6 @@ function marked(s, indexes) {
   }
   return html+esc(s.slice(start));
 }
-const cyrToLat={'А':'A','В':'B','С':'C','Е':'E','Н':'H','К':'K','М':'M','О':'O','Р':'P','Т':'T','Х':'X','У':'Y','І':'I','Ј':'J','Ѕ':'S','а':'a','с':'c','е':'e','о':'o','р':'p','х':'x','у':'y','і':'i','ј':'j','ѕ':'s','к':'k'};
-const latToCyr={'A':'А','B':'В','C':'С','E':'Е','H':'Н','K':'К','M':'М','O':'О','P':'Р','T':'Т','X':'Х','Y':'У','I':'І','a':'а','c':'с','e':'е','o':'о','p':'р','x':'х','y':'у','k':'к'};
-function unifyScript(text) {
-  return String(text ?? '').replace(/\p{L}[\p{L}\p{M}]*/gu, word => {
-    let lat=0, cyr=0;
-    for (const c of word) {
-      if (/\p{Script=Latin}/u.test(c)) lat++;
-      else if (/\p{Script=Cyrillic}/u.test(c)) cyr++;
-    }
-    if (!lat || !cyr || lat===cyr) return word;
-    const map = lat > cyr ? cyrToLat : latToCyr;
-    let out = '';
-    for (const c of word) out += Object.hasOwn(map, c) ? map[c] : c;
-    return foreignLetters(out).length ? word : out;
-  });
-}
 const datePattern=/^(?:\d{1,2}[./-]\d{1,2}(?:[./-]\d{2,4})?|\d{4}-\d{1,2}-\d{1,2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|янв|фев|мар|апр|ма[йя]|ию[нл]|авг|сен|окт|ноя|дек)\p{L}*\.?[- .]\d{1,4}|\d{1,2}[- .](?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|янв|фев|мар|апр|ма[йя]|ию[нл]|авг|сен|окт|ноя|дек)\p{L}*\.?(?: \d{2,4})?)$/iu;
 const sizes=['4XS','3XS','2XS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL','OS'];
 function sizeCode(v) {
@@ -163,23 +247,27 @@ function matrix(records, mode) {
     const qty=r.qty===undefined?'1':r.qty;
     if(!validQty(qty)) {invalid++; continue;}
     const q=Number(trim(qty));
-    const size=mode==='plate' && !('size' in r)?'—':sizeCode(r.size)||'?';
-    const fit=trim(r.fit)||'—', color=trim(r.color)||'—';
+    const angles=mode==='wrestle'?corner(r.corner):'-';
+    if(!angles||isWork(mode)&&(!dimensions(r).heightOK||!dimensions(r).sizeOK)) {invalid++;continue;}
+    for(const tone of angles) {
+    const size=isWork(mode)?dimensions(r).key:mode==='plate' && !('size' in r)?'—':sizeCode(r.size)||'?';
+    const fit=trim(r.fit)||'—', color=tone==='R'?'R':tone==='B'?'B':trim(r.color)||'—';
     const key=JSON.stringify([caps(fit),caps(color)]);
     if(!groups.has(key)) groups.set(key,{fit,color,counts:new Map(),total:0});
     const group=groups.get(key);
     group.counts.set(size,(group.counts.get(size)||0)+q);
     group.total+=q; total+=q;
     counts.set(size,(counts.get(size)||0)+q);
+    }
   }
   return {total,invalid,groups:[...groups.values()],counts:[...counts].sort(([a],[b])=>bySize(a,b))};
 }
 function inspect({mode,roles,rows,rules=defaults,allowed=[]}) {
   const items=rows.map(row=>asRecord(roles,row));
   const issues=items.map(()=>[]), nums=new Map(), full=new Map();
-  const wide=items.some(r=>/^\d{2,}$/.test(trim(r.number)));
+  const wide=items.some(r=>/^\d{2,}$/.test(trim(r.number))), league=rules.league||'', zeros=new Map();
   const layout=matrix(items,mode);
-  const nameFields=roles.filter(k=>['name','line1','line2','line3','dept'].includes(k));
+  const nameFields=roles.filter(k=>['name','line1','line2','line3','dept','badge'].includes(k));
   const caseStyles = new Map();
   for (const k of nameFields) {
     const counts=[0,0,0];
@@ -194,13 +282,38 @@ function inspect({mode,roles,rows,rules=defaults,allowed=[]}) {
     const report=(key,field,level='error',extra={})=>issues[i].push({key,field,level,...extra});
     const number=trim(r.number);
     if(number) {
-      group(nums,JSON.stringify([caps(r.team),caps(number)]),i);
-      if(wide && /^\d$/.test(number)) report('zero','number','warn',{fix:'0'+number});
+      if(!['tee','polo'].includes(mode))group(nums,JSON.stringify([caps(r.team),caps(number)]),i);
+      if((mode==='tank'||league==='nfhs')&&(number==='0'||number==='00')){
+        const tk=caps(r.team);if(!zeros.has(tk))zeros.set(tk,{z:[],zz:[]});
+        zeros.get(tk)[number==='0'?'z':'zz'].push(i);
+      }
+      if(league==='nfhs'&&/^\d+$/.test(number)&&!/^(?:0|00|[1-5]|[1-5][0-5])$/.test(number)) report('leagueNum','number','warn');
+      else if(league==='fivb'&&/^\d+$/.test(number)&&(+number<1||+number>20||/^0\d/.test(number))) report('leagueNum','number','warn');
+      if(!['tee','polo','tank'].includes(mode)&&wide && /^\d$/.test(number)) report('zero','number','warn',{fix:'0'+number});
       else if(!/^\d+$/.test(number) && !datePattern.test(number)) report('badNumber','number');
-    } else if(mode==='team' && 'number' in r) report('missing','number');
+    } else if((mode==='team'||mode==='hockey') && 'number' in r) report('missing','number');
     group(full,JSON.stringify(Object.values(r).map(caps)),i);
     const size=sizeCode(r.size);
-    if(mode!=='plate' || 'size' in r) {
+    if(mode==='wrestle'){
+      if(!/^[A-Z]{3,4}$/.test(trim(r.noc)))report('code','noc');
+      if(!corner(r.corner))report('angle','corner');
+    }
+    if(newModes.includes(mode)){
+      if(!faces(r.side))report('side','side');
+      for(const k of ['color','ink'])if(trim(r[k])&&!pigment(r[k]))report('swatch',k,'warn');
+      if(r.ink&&pigment(r.ink)){
+        const x=lightness(cloth(mode,r,corner(r.corner))),y=lightness(pigment(r.ink));
+        if((Math.max(x,y)+.05)/(Math.min(x,y)+.05)<3)report('contrast','ink','warn');
+      }
+    }
+    if(isWork(mode)){
+      const dim=dimensions(r);
+      if(!dim.sizeOK)report('size','size');
+      else if(/^\d{2}-\d{2}$/.test(dim.width)){const [p0,p1]=dim.width.split('-').map(Number);if(p0%2||p1-p0!==2)report('gostStep','size','warn');}
+      if(!dim.heightOK)report('height',r.height?'height':'size');
+      if(!dim.height&&('height' in r||dim.width.includes('-')))report('height','height' in r?'height':'size','warn');
+      if(!trim(r.dept||r.role)&&faces(r.side).includes('B'))report('missing','dept' in r?'dept':'name','warn');
+    }else if(mode!=='plate' || 'size' in r) {
       if(!validSize(size)) report('size','size');
       else if(/[^\x00-\x7f]/.test(r.size) || trim(r.size)!==caps(r.size)) report('size','size','error',{fix:size});
     }
@@ -208,17 +321,14 @@ function inspect({mode,roles,rows,rules=defaults,allowed=[]}) {
     if(!trim(r[mode==='plate'?'line1':'name'])) report('missing',mode==='plate'?'line1':'name');
     for (const [k,v] of Object.entries(r)) {
       const s=trim(v);
-      if(datePattern.test(s) && k!=='qty') report('date',k);
+      if(datePattern.test(s) && k!=='qty'&&!(isWork(mode)&&k==='size'&&dimensions(r).sizeOK)) report('date',k);
       const indexes=foreignLetters(v);
-      if(indexes.length && k!=='size') {
-        const unified=unifyScript(s);
-        report('mixed',k,'error',unified!==s && !foreignLetters(unified).length?{indexes,fix:unified}:{indexes});
-      }
+      if(indexes.length && k!=='size') report('mixed',k,'error',{indexes});
       if(v!==s) report('space',k,'warn',{fix:s});
       if(!nameFields.includes(k)) continue;
-      const limit=k.startsWith('line')?rules.plate:k==='name'?(smallSize(size)?rules.small:rules.adult):0;
+      const limit=k.startsWith('line')?rules.plate:k==='badge'?10:k==='dept'&&isWork(mode)?(mode==='vest'?12:16):k==='name'?(smallSize(size)?rules.small:rules.adult):0;
       const length=Array.from(s.normalize('NFC')).length;
-      if(limit && length>limit) report('long',k,'warn',{limit,length});
+      if(limit && length>limit) report('long',k,'warn',{limit,length,...(mode==='wrestle'&&k==='name'&&length>8&&s===caps(s)?{fix:normalize(s,'title')}:{})});
       if(s.toUpperCase()!==s.toLowerCase()) {
         const style=s===caps(s)?0:s===s.toLowerCase()?1:2;
         const typical=caseStyles.get(k);
@@ -231,19 +341,20 @@ function inspect({mode,roles,rows,rules=defaults,allowed=[]}) {
     const token=JSON.stringify([key,ids.map(i=>[i,items[i].name])]);
     if(!permits.has(token)) for (const i of ids) issues[i].push({key:'duplicate',field:'number',level:'error',ids,token});
   }
+  for (const {z,zz} of zeros.values()) if(z.length&&zz.length) {const ids=[...z,...zz].sort((a,b)=>a-b);for(const i of ids)issues[i].push({key:'zeroPair',field:'number',level:'error',ids});}
   for (const ids of full.values()) if(ids.length>1) for(const i of ids) issues[i].push({key:'clone',field:roles.find(k=>k!=='skip'),level:'error',ids});
   const status=issues.map(list=>list.some(x=>x.level==='error')?'error':list.length?'warn':'ok');
   return {items,issues,status,layout,mismatch:rules.invoice!=='' && rules.invoice!=null && Number(rules.invoice)!==layout.total};
 }
 function proofModel({mode,title,roles,rows}) {
-  const keep=roles.map((k,j)=>k==='skip'?-1:j).filter(j=>j>=0);
+  const keep=roles.map((k,j)=>k==='skip'||k==='weight'?-1:j).filter(j=>j>=0);
   return [mode,trim(title),keep.map(j=>roles[j]),rows.map(r=>keep.map(j=>r[j]))];
 }
 function checkModel(m) {
   if(!Array.isArray(m) || m.length!==4) throw Error('invalid');
   const [mode,title,roles,rows]=m;
   if (!modes.includes(mode) || typeof title!=='string' || !Array.isArray(roles) ||
-      !roles.every(k=>typeof k==='string' && k!=='skip' && Object.hasOwn(fields,k)) ||
+      !roles.every(k=>typeof k==='string' && k!=='skip' && k!=='weight' && Object.hasOwn(fields,k)) ||
       new Set(roles).size!==roles.length || !roles.includes(mode==='plate'?'line1':'name') ||
       !Array.isArray(rows) || !rows.length || rows.length>50 ||
       !rows.every(r=>Array.isArray(r) && r.length===roles.length && r.every(s=>typeof s==='string'))) throw Error('invalid');
@@ -251,54 +362,9 @@ function checkModel(m) {
   return m;
 }
 const utf8=new TextEncoder();
-const k256=Uint32Array.from([
-  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
-  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
-  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
-  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
-  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
-  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
-  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
-  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
-]);
-function sha256Bytes(msg) {
-  const rotr=(x,n)=>(x>>>n)|(x<<(32-n));
-  const bits=msg.length*8, pad=(((msg.length+9+63)>>6)<<6);
-  const buf=new Uint8Array(pad), dv=new DataView(buf.buffer);
-  buf.set(msg); buf[msg.length]=0x80;
-  dv.setUint32(pad-8,Math.floor(bits/4294967296),false);
-  dv.setUint32(pad-4,bits>>>0,false);
-  const H=Uint32Array.from([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
-  const W=new Uint32Array(64);
-  for(let off=0;off<pad;off+=64) {
-    for(let i=0;i<16;i++) W[i]=dv.getUint32(off+i*4,false);
-    for(let i=16;i<64;i++) {
-      const s0=rotr(W[i-15],7)^rotr(W[i-15],18)^(W[i-15]>>>3);
-      const s1=rotr(W[i-2],17)^rotr(W[i-2],19)^(W[i-2]>>>10);
-      W[i]=(W[i-16]+s0+W[i-7]+s1)>>>0;
-    }
-    let [a,b,c,d,e,f,g,h]=H;
-    for(let i=0;i<64;i++) {
-      const S1=rotr(e,6)^rotr(e,11)^rotr(e,25), ch=(e&f)^((~e)&g);
-      const t1=(h+S1+ch+k256[i]+W[i])>>>0;
-      const S0=rotr(a,2)^rotr(a,13)^rotr(a,22), maj=(a&b)^(a&c)^(b&c);
-      const t2=(S0+maj)>>>0;
-      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
-    }
-    H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;
-    H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0;
-  }
-  return Array.from(H,v=>v.toString(16).padStart(8,'0')).join('').toUpperCase();
-}
 async function digest(model) {
-  const raw=utf8.encode(JSON.stringify(model));
-  if(globalThis.crypto && globalThis.crypto.subtle && typeof globalThis.crypto.subtle.digest==='function') {
-    try {
-      const bytes=await globalThis.crypto.subtle.digest('SHA-256',raw);
-      return Array.from(new Uint8Array(bytes),c=>c.toString(16).padStart(2,'0')).join('').toUpperCase();
-    } catch {}
-  }
-  return sha256Bytes(raw);
+  const bytes = await crypto.subtle.digest('SHA-256',utf8.encode(JSON.stringify(model)));
+  return Array.from(new Uint8Array(bytes),c=>c.toString(16).padStart(2,'0')).join('').toUpperCase();
 }
 function code(hash,total) {return 'PROOF-'+hash.slice(0,8)+'-'+total+'PCS';}
 
@@ -440,28 +506,34 @@ async function transform(bytes,unpack) {
 async function makeLink(m,lang='en') {
   if(m[3].length>50) throw Error('pdf');
   checkModel(m);
-  const data=utf8.encode(JSON.stringify([lang,m]));
+  const modern=needsV2(m);
+  if(modern && utf8.encode(JSON.stringify(m)).length>MAX_PROOF)throw Error('pdf');
+  const data=utf8.encode(JSON.stringify([lang,modern?encode2(m):m]));
   if(data.length>MAX_PROOF) throw Error('pdf');
   const packed=await transform(data,false);
   if(packed.length>MAX_URL) throw Error('pdf');
   const payload=btoa(String.fromCharCode(...packed)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  const url=BASE_URL+'/proof/#v1.'+(await digest(m)).slice(0,16)+'.'+payload;
+  const url=BASE_URL+'/proof/#'+(modern?'v2.':'v1.')+(await digest(m)).slice(0,16)+'.'+payload;
   if(url.length>MAX_URL) throw Error('pdf');
   return url;
 }
 async function readLink(fragment) {
   if(fragment.length>MAX_URL) throw Error('invalid');
-  const parts=/^#v1\.([A-F0-9]{16})\.([A-Za-z0-9_-]+)$/.exec(fragment);
+  const modern=fragment.startsWith('#v2.');
+  const parts=/^#v[12]\.([A-F0-9]{16})\.([A-Za-z0-9_-]+)$/.exec(fragment);
   if(!parts) throw Error('invalid');
   const raw=atob(parts[2].replace(/-/g,'+').replace(/_/g,'/'));
   const data=await transform(Uint8Array.from(raw,c=>c.charCodeAt(0)),true);
-  const [language,model]=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));
+  const [language,wire]=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));
+  const model=modern?decode2(wire):wire;
+  if(needsV2(checkModel(model))!==modern)throw Error('invalid');
   const hash=await digest(checkModel(model));
   if(hash.slice(0,16)!==parts[1] || !['ru','en'].includes(language)) throw Error('invalid');
   return {language,model,hash};
 }
 
 function demo(mode) {
+  if(newModes.includes(mode))return example(mode);
   const title={team:'Northside FC',hoodie:'Forma Studio',plate:'Summit Awards'}[mode];
   let rows;
   if(mode==='team') {
@@ -496,7 +568,76 @@ const digitPaths=[
  'M8 0H34L42 8V28L36 34L42 40V60L34 68H8L0 60V40L6 34L0 28V8ZM13 12V28H29V12ZM13 40V56H29V40Z',
  'M8 0H34L42 8V60L34 68H8L0 60V49H13V56H29V41H8L0 33V8ZM13 12V29H29V12Z'
 ];
-function art(mode,r) {
+// 300×268. Each proof uses a unique paint server and a bounded display label.
+// The original, unabridged strings appear in HTML below the illustration.
+function art(mode,r,face='B',requested='') {
+ if(!newModes.includes(mode))return classicArt(mode,r);
+ const front=face==='F', red=corner(r.corner)==='R'||(corner(r.corner)==='RB'&&requested==='R');
+ const c=cloth(mode,r,red?'R':'B'), ink=pigment(r.ink)||(lightness(c)>.29?'#101c2b':'#fff');
+ const id='pt'+(++serial), path=(d,f,extra='')=>'<path d="'+d+'" fill="'+f+'" '+extra+'/>';
+ const seam=(d,w=1,clr='#fff',o=.4)=>path(d,'none','stroke="'+clr+'" stroke-width="'+w+'" opacity="'+o+'"');
+ const text=(v,y,s,w,x=150,col=ink)=>{
+   const a=Array.from(trim(v)), short=a.length>19?a.slice(0,18).join('')+'…':a.join('');
+   if(!short||!faces(r.side).includes(face))return '';
+   return '<text x="'+x+'" y="'+y+'" fill="'+col+'" font-family="Arial,sans-serif" font-weight="900" text-anchor="middle" font-size="'+s+'" textLength="'+Math.min(w,Math.ceil(a.length*s*.67))+'" lengthAdjust="spacingAndGlyphs">'+esc(short)+'</text>';
+ };
+ const twin=d=>d+'<g transform="translate(300)scale(-1 1)">'+d+'</g>';
+ const base='url(#'+id+')', dark='#08172f', paper='#f1f6ff';
+ let d='',layers='',letters='';
+ if(mode==='wrestle') {
+   d='M94 16L125 10Q150 '+(front?'115':'53')+' 175 10L206 16Q189 77 218 102L208 156L222 239L162 251L150 197L138 251L78 239L92 156L82 102Q111 77 94 16Z';
+   const edge=red?'#fc3a46':'#49baff';
+   layers=twin(path('M82 102L116 153L98 220L81 224L92 156Z',dark)+path('M86 119L111 156L92 203L102 156Z',edge)+seam('M99 17Q115 77 86 103M142 206L134 239L80 228',1.4,paper,.7))+
+   twin(path('M81 221L142 234L138 251L78 239Z',edge))+
+   path('M82 102H218L214 121H86Z',edge)+seam('M82 102H218M86 121H214M78 239L138 251M162 251L222 239',2,paper,.8)+
+   seam('M121 12Q150 '+(front?'128':'70')+' 179 12',3,edge,1)+
+   path('M125 143L150 152L175 143L150 157ZM131 154L150 162L169 154L150 167Z',paper,'opacity=".28"');
+   layers+='<text x="204" y="115" fill="'+dark+'" font-family="Arial,sans-serif" font-weight="900" font-size="11" text-anchor="middle">'+(red?'R':'B')+'</text>';
+   if(front)layers+=path('M172 73H190V84H172Z',paper)+path('M174 75H188V82H174Z',c);
+   else letters=text(r.name,63,16,92)+text(r.noc,88,21,66);
+ } else if(mode==='tank') {
+   d='M91 20L122 11Q150 '+(front?'101':'54')+' 178 11L209 20Q197 83 229 99L222 243Q150 256 78 243L71 99Q103 83 91 20Z';
+   layers=twin(path('M71 99L93 121L94 221L78 243Z',dark)+seam('M96 20Q107 87 75 101L87 121L89 213L78 237',4,ink,.9)+seam('M99 21Q112 86 81 102',1.3,ink,.8))+
+    seam('M119 13Q150 '+(front?'113':'65')+' 181 13M79 236Q150 248 221 236',4,ink,.9)+seam('M80 228Q150 240 220 228',1.4,ink,.9);
+   letters=text(front?r.team:r.name,front?102:83,19,101)+text(r.number,front?170:182,front?63:99,109);
+ } else if(mode==='tee'||mode==='polo') {
+   d='M111 15Q150 25 189 15L236 33Q254 43 284 97L242 120L224 95L228 240Q150 252 72 240L76 95L58 120L16 97Q46 43 64 33Z';
+   layers=twin(path('M76 95L64 43L60 112L72 100L74 201L89 155Z',dark,'opacity=".18"')+seam('M64 34Q76 50 76 95M21 91L61 113',1.2)+seam('M24 87L64 109',1,dark,.24))+
+     seam('M72 234Q150 246 228 234M74 230Q150 242 226 230',1,paper,.35);
+   if(mode==='polo'){
+     layers+=path(front?'M108 16L122 6H178L192 16L179 51L156 36L150 71L144 36L121 51Z':'M108 16L122 6H178L192 16L184 36Q150 42 116 36Z',dark)+
+       (front?seam('M150 37V77',10,dark,.9)+seam('M125 8L150 37L175 8M150 51v3m0 8v3',2,paper,.85):seam('M76 58H224'));
+   }else layers+=path('M110 15Q150 24 190 15Q150 '+(front?'78':'48')+' 110 15Z',dark,'opacity=".54"')+seam('M107 17Q150 '+(front?'88':'59')+' 193 17',5,dark,.44)+seam('M104 19Q150 '+(front?'95':'66')+' 196 19',1.5);
+   layers+=twin(path('M73 233L88 182L82 224L96 203L87 236Z',dark,'opacity=".11"'));
+   letters=front?text(r.badge,89,11,55,187):text(r.name,r.number?90:103,22,136)+text(r.number,181,89,129);
+ } else if(mode==='vest') {
+   d='M72 29L119 10Q150 '+(front?'134':'48')+' 181 10L228 29Q207 86 243 108L237 239Q150 251 63 239L57 108Q93 86 72 29Z';
+   layers=twin(path('M81 26L100 18L111 141H91Z','#cad5df')+seam('M74 28Q94 86 58 109',4,dark,.9))+
+    path('M59 137H241L240 156H60ZM61 184H239L238 203H62Z','#c5d0db')+
+    seam('M60 141H240M62 188H238',3,paper,.95)+seam('M63 238Q150 251 237 238',5,dark,.9)+seam('M117 11Q150 '+(front?'139':'52')+' 183 11',4,dark,.9);
+   if(front)layers+=seam('M150 72V242',7,dark,1)+seam('M150 72V242',1.2,paper)+path('M158 92H194V107H158Z',dark);
+   letters=front?text(r.name,102,7,33,176,paper):text(r.dept||r.role,87,14,76)+text(r.role&&r.dept?r.role:'',106,12,76);
+ } else if(mode==='hockey') {
+   d='M104 16Q150 28 196 16L250 37L288 134L253 150L232 104L230 238Q150 250 70 238L68 104L47 150L12 134L50 37Z';
+   const stripe=lightness(c)>.5?dark:paper, cap=/^(?:C|К|CAPTAIN|КАПИТАН)/i.test(trim(r.role))?'C':/^(?:A|А|ALT|АССИСТЕНТ)/i.test(trim(r.role))?'A':'';
+   layers=path('M50 37L104 16Q150 28 196 16L250 37L234 62H66Z',dark,'opacity=".65"')+
+     twin(path('M22 109L57 125L53 135L18 119Z',stripe)+seam('M25 102L60 118',3,stripe,.85)+seam('M66 62L68 104',1.5,paper,.5))+
+     path('M70 212Q150 224 230 212L230 224Q150 236 70 224Z',stripe)+seam('M70 205Q150 217 230 205',3,stripe,.85)+
+     (front?path('M124 18L150 56L176 18Q150 27 124 18Z',dark)+seam('M124 18L150 56L176 18',3,stripe,.95)+seam('M143 38H157M145 45H155',1.8,paper,.9):seam('M66 62H234',2,stripe,.8));
+   const arm=trim(r.number)?text(r.number,94,18,30,43)+text(r.number,94,18,30,257):'';
+   letters=arm+(front?text(r.team||r.badge,142,22,124)+(cap?text(cap,88,20,20,196):''):text(r.name,82,19,128)+text(r.number,174,78,122));
+ } else {
+   d='M105 29L113 9H187L195 29L237 43L258 60L283 225L243 234L226 140L228 245H72L74 140L57 234L17 225L42 60L63 43Z';
+   layers=path('M45 59L105 29L113 9H187L195 29L255 59L225 70H75Z',dark)+
+   twin(path('M42 60L73 70L66 157L53 220L19 214Z',dark,'opacity=".53"')+path('M35 103L69 111L67 125L32 117ZM18 214L59 222L57 234L17 225Z','#c6d4e0')+seam('M74 71V140M100 174L84 208',2))+
+   path('M74 134H226V150H74Z','#bdccdc')+seam('M73 71H227M75 137H225M74 233H226',2)+seam('M107 27Q150 40 193 27',2);
+   if(front)layers+=seam('M150 32V245',6,dark,1)+seam('M150 32V245',1,paper,.8)+twin(path('M85 98H135V122L110 130L85 122Z',dark)+seam('M85 105H135'))+path('M165 78H216V94H165Z',paper);
+   letters=front?text(r.name,89,9,46,190,dark):text(r.dept||r.role,99,17,132)+text(r.role&&r.dept?r.role:'',119,13,126);
+ }
+ return '<svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 268" role="img" aria-label="'+modeLabels[mode][0]+' '+(front?'front':'back')+'"><defs><linearGradient id="'+id+'"><stop stop-color="'+dark+'"/><stop offset=".27" stop-color="'+c+'"/><stop offset=".54" stop-color="'+c+'"/><stop offset=".8" stop-color="'+c+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient></defs>'+path(d,c)+path(d,base,'opacity=".44" stroke="#8192aa" stroke-width="1.5"')+layers+letters+'</svg>';
+}
+
+function classicArt(mode,r) {
   const u='v'+(++serial), ref=k=>'url(#'+u+k+')';
   const name=trim(mode==='plate'?r.line1:r.name), num=trim(r.number);
   const label=(v,y,size,w,fill='#fff',weight=800)=>{
@@ -551,12 +692,20 @@ function art(mode,r) {
     '<g transform="translate(300 0) scale(-1 1)">'+side+'</g><path d="M70 235Q150 246 230 235V265H70Z" fill="#082b88" opacity=".52"/><path d="M72 239Q150 251 228 239" fill="none" stroke="#90bfff" stroke-dasharray="2 1" opacity=".6"/>'+
     '<path d="'+outline+'" fill="'+ref('mesh')+'"/></g><path d="'+outline+'" stroke="#0c3198" stroke-width=".65" fill="none"/>'+neck+ink);
 }
-const core={BASE_URL,templates,fields,defaults,normalize,mapHeaders,decodeBytes,parseCSV,foreignLetters,marked,unifyScript,sha256Bytes,
-  matrix,inspect,proofModel,digest,code,packRaw,unpackRaw,makeLink,readLink,demo,art,asRecord};
+const core={BASE_URL,templates,fields,defaults,normalize,mapHeaders,decodeBytes,parseCSV,foreignLetters,marked,
+  matrix,dimensions,corner,faces,modeLabels,newModes,inspect,proofModel,digest,code,packRaw,unpackRaw,makeLink,readLink,demo,art,asRecord};
 if(typeof document==='undefined') {globalThis.ProofRoster=core;return;}
 
 
 const paths={
+  draft:'M4 12h16',
+  tee:'M8 3q4 5 8 0l6 4-2 5-3-1v10H7V11l-3 1-2-5Z',
+  tank:'M6 3h3q3 7 6 0h3q-1 6 1.5 7.5V21H4.5V10.5Q7 9 6 3ZM5 18h14',
+  wrestle:'M6.5 3H10q2 7 4 0h3.5q-.5 5 1.5 7l-1.5 4 2 6-6 1-1.5-5-1.5 5-6-1 2-6L5 10q2-2 1.5-7ZM6 11h12',
+  vest:'M8 3l4 7 4-7 3 2q-2 5 2 7v9H3v-9q4-2 2-7ZM12 10v11M3 13h18M3 17h18',
+  polo:'M8 3h8l6 4-2 5-3-1v10H7V11l-3 1-2-5ZM8 3l4 6 4-6M12 9v3',
+  jacket:'M9 3h6l1 2 4 2 2 12-3 1-2-7v8H7v-8L5 20l-3-1L4 7l4-2ZM12 5v16M7 10h10',
+  hockey:'M8 3h8l6 4 1 6-3 1-2-4v11H6V10l-2 4-3-1 1-6ZM6 17h12M9 3l3 4 3-4',
   shield:'M12 2l8 3v6q0 7-8 11Q4 18 4 11V5Z M8.5 11.5l2.5 2.5 4.8-5',
   moon:'M20.8 14A9 9 0 0110 3.2 9 9 0 1020.8 14Z',
   sun:'M17 12a5 5 0 11-10 0 5 5 0 0110 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
@@ -595,12 +744,11 @@ const page=document.body.dataset.page, modal=$('#modal');
 const storePref=(key,v)=>{try{if(v) localStorage.setItem('pr-'+key,v);return localStorage.getItem('pr-'+key);}catch{return null;}};
 const langParam=()=>new URLSearchParams(location.search).get('lang');
 const knownLang=x=>x==='ru'||x==='en';
-const navLang=()=>typeof navigator!=='undefined' && /^ru\b/i.test(navigator.language||'')?'ru':'en';
-let lang=knownLang(langParam())?langParam():knownLang(storePref('lang'))?storePref('lang'):navLang();
-let dark=storePref('theme')==='dark',toastTimer;
+let lang=knownLang(langParam())?langParam():storePref('lang')==='ru'?'ru':'en';
+let dark=storePref('theme')!=='light',toastTimer;
 const t=(en,ru)=>lang==='ru'?ru:en;
 const field=k=>t(...fields[k]);
-const modeName=k=>t(...({team:['Team jerseys','Спортивная форма'],hoodie:['Company hoodies','Корпоративные худи'],plate:['Award plaques','Наградные плашки']})[k]);
+const modeName=k=>t(...modeLabels[k]);
 const units=q=>q+t(' pcs',' шт.');
 const tool=(action,ico,name,more='')=>'<button type="button" class="tool" data-act="'+action+'" title="'+esc(name)+'" aria-label="'+esc(name)+'" '+more+'>'+icon(ico)+'</button>';
 const btn=(action,label,ico='',style='')=>'<button type="button" class="btn '+style+'" data-act="'+action+'">'+(ico?icon(ico):'')+label+'</button>';
@@ -674,25 +822,36 @@ async function copyText(value,success) {
   }
 }
 function stockTable(m) {
+  if(m.counts.length>6){
+    const data=m.groups.flatMap(g=>Array.from(g.counts.entries()).map(([k,n])=>[g.fit,g.color,k,n]));
+    return '<div class="overflow"><table class="matrix"><thead><tr>'+[field('fit'),field('color'),field('size'),field('qty')].map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+
+    data.map(row=>'<tr>'+row.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'<tr><th colspan="3">'+t('Total','Итого')+'</th><td>'+m.total+'</td></tr></tbody></table></div>';
+  }
   const split=m.groups.some(g=>g.fit!=='—'||g.color!=='—');
   return '<div class="overflow"><table class="matrix"><thead><tr>'+(split?'<th>'+field('fit')+'</th><th>'+field('color')+'</th>':'')+
     m.counts.map(([s])=>'<th>'+esc(s)+'</th>').join('')+'<th>'+t('Total','Итого')+'</th></tr></thead><tbody>'+
-    (split?m.groups.map(g=>'<tr><td>'+esc(g.fit)+'</td><td>'+esc(g.color)+'</td>'+m.counts.map(([s])=>'<td>'+(g.counts.get(s)||'·')+'</td>').join('')+'<td>'+g.total+'</td></tr>').join(''):'')+
+    (split?m.groups.map(g=>'<tr><td>'+esc(g.fit)+'</td><td>'+esc(g.color==='R'?t('Red','Красный'):g.color==='B'?t('Blue','Синий'):g.color)+'</td>'+m.counts.map(([s])=>'<td>'+(g.counts.get(s)||'·')+'</td>').join('')+'<td>'+g.total+'</td></tr>').join(''):'')+
     '<tr>'+(split?'<th colspan="2">'+t('Total','Итого')+'</th>':'')+m.counts.map(([,v])=>'<td>'+v+'</td>').join('')+'<td>'+m.total+'</td></tr></tbody></table></div>';
 }
 function summary(m) {
   return m.counts.map(([s,n])=>esc(s)+' × '+n).join('  ·  ');
 }
 function details(r) {
-  return Object.entries(r).filter(([k,v])=>trim(v) && !['name','line1','qty'].includes(k))
+  return Object.entries(r).filter(([k,v])=>trim(v) && !['name','line1','qty','weight'].includes(k))
     .map(([k,v])=>'<span><small>'+field(k)+'</small> '+esc(v)+'</span>').join('');
 }
 function card(mode,r,i,extra='') {
-  return '<article class="proofcard"><div class="cardpic">'+art(mode,r)+'<b class="index">#'+(i+1)+'</b><b class="quantity">× '+esc(trim(r.qty??'1'))+'</b></div><div class="carddata"><h3>'+esc(r.name||r.line1||'—')+'</h3><div class="details">'+details(r)+'</div>'+extra+'</div></article>';
+  const mult=mode==='wrestle'&&corner(r.corner)==='RB'?2:1;
+  const amount=Number(r.qty??1)*mult;
+  return '<article class="proofcard"><div class="cardpic">'+printViews(mode,r)+'<b class="index">#'+(i+1)+'</b><b class="quantity">× '+esc(amount)+'</b></div><div class="carddata"><h3>'+esc(r.name||r.line1||'—')+'</h3><div class="details">'+details(r)+(mult===2?'<span>'+esc(r.qty??'1')+t(' × pair',' × пара')+'</span>':'')+'</div>'+extra+'</div></article>';
+
 }
 
 
 const labels={
+  code:['Check code','Код страны'],angle:['Corner','Угол'],height:['Height','Ростовка'],side:['Print side','Сторона'],
+  swatch:['Color','Цвет'],contrast:['Contrast','Контраст'],draft:['Draft','Черновик'],
+  zeroPair:['0 & 00 conflict','0 и 00 вместе'],leagueNum:['League rule','Регламент лиги'],gostStep:['GOST step','Шаг ГОСТ'],
   zero:['Missing zero?','Пропал ноль?'],duplicate:['Duplicate no.','Дубль номера'],clone:['Duplicate row','Дубль строки'],
   mixed:['Mixed scripts','Алфавиты'],long:['Too long','Длинная строка'],space:['Whitespace','Пробелы'],
   case:['Letter case','Регистр'],date:['Excel date?','Дата Excel?'],size:['Check size','Размер'],
@@ -700,54 +859,133 @@ const labels={
   ok:['Clear','Чисто'],warn:['Warnings','Внимание'],error:['Errors','Ошибки'],all:['All rows','Все строки']
 };
 const label=k=>t(...labels[k]);
-let fullGrid=false, job=demo('team'), result, active=0, filter='all', offset=0, historyStack=[], hashTicket=0;
+const start=new URLSearchParams(location.search).get('sample');
+let fullGrid=false, job=demo(modes.includes(start)?start:'team'), result, active=0, filter='all', offset=0, historyStack=[], hashTicket=0;
+let side='B',angle='B';
+const blank=()=>job.rows.length===1&&job.rows[0].every((v,j)=>!v||job.roles[j]==='qty'&&v==='1');
+function updateLabel(){
+ $('#demoTag').hidden=!job.demo;
+ const b=$('#fresh');
+ b.innerHTML=job.demo?icon('close')+t('Clear demo','Очистить демо'):icon('plus')+t('New order','Новый заказ');
+ b.hidden=!job.demo&&blank();
+}
+function swatch(key,val){
+ const tones=key==='corner'?[...corner(val)].map(k=>k==='B'?'#4285ff':'#fa536b'):['color','ink'].includes(key)&&pigment(val)?[pigment(val)]:[];
+ return tones.length?'<i class="tones">'+tones.map(c=>'<i style="background:'+c+'"></i>').join('')+'</i>':'';
+}
+function chooseBar(){
+ const list=['tee','tank','wrestle','team','vest','jacket'];
+ if(!list.includes(job.mode))list[5]=job.mode;
+ $('#samples').innerHTML='<span>'+t('Product','Изделие')+'</span>'+
+   list.map(k=>'<button class="quick" data-mode="'+k+'" aria-pressed="'+(job.mode===k)+'">'+icon(k)+modeName(k)+'</button>').join('')+
+   '<button id="moreTypes">'+t('More','Ещё')+icon('down')+'</button>'+
+   '<button id="mobileType">'+icon(job.mode)+modeName(job.mode)+icon('down')+'</button>'+
+   '<button id="showDemos">'+icon('grid')+t('Demo orders','Демо-примеры')+'</button>';
+}
+function openPicker(samples){
+ const msg=samples?t('Replace the current roster with an example. Undo restores your order.','Пример заменит текущий список. Кнопка «Отменить» вернёт ваш заказ.'):t('Keep your rows. Extra columns stay in the editor as ignored fields.','Строки сохранятся. Лишние столбцы останутся в таблице с пометкой «Пропустить».');
+ show(samples?t('Load demo order','Загрузить демо-пример'):t('Select product','Выберите изделие'),
+ '<p class="fine">'+msg+'</p><div class="catalog">'+groups.map(([en,ru,...keys])=>'<section><h3>'+t(en,ru)+'</h3><div>'+keys.map(k=>{
+ const q=demo(k), r=asRecord(q.roles,q.rows[0]);
+ return '<button data-type="'+k+'" aria-pressed="'+(!samples&&job.mode===k)+'">'+art(k,r)+'<strong>'+modeName(k)+'</strong>'+(samples?'<small>'+esc(q.title)+' · '+q.rows.length+'</small>':'')+'</button>';}).join('')+'</div></section>').join('')+'</div>',true);
+ $$('[data-type]').forEach(b=>b.onclick=()=>{modal.close();const k=b.dataset.type;if(samples)replaceJob(demo(k));else changeMode(k);});
+}
+function drawProduct(r){
+ const modern=newModes.includes(job.mode), set=job.mode==='wrestle'&&corner(r.corner)==='RB';
+ const toggle=(attr,opts,now)=>'<div class="switch">'+opts.map(([k,label])=>'<button data-'+attr+'="'+k+'" aria-pressed="'+(now===k)+'">'+label+'</button>').join('')+'</div>';
+ $('#views').hidden=!modern;
+ $('#views').innerHTML=modern?toggle('face',[['B',t('Back','Спина')],['F',t('Front','Грудь')]],side)
+ +(set?toggle('angle',[['B',swatch('corner','B')+t('Blue','Синий')],['R',swatch('corner','R')+t('Red','Красный')]],angle):''):'';
+ const tag=(r.size?esc(r.size):'')+(isWork(job.mode)&&r.height&&!dimensions(r).inner?'<br>'+esc(r.height):'');
+ const cap=side==='F'&&modern?[isWork(job.mode)?r.name:job.mode==='tank'||job.mode==='hockey'?r.team||r.badge:job.mode==='wrestle'?t('Chest emblem','Место для эмблемы'):r.badge,(job.mode==='tank'||job.mode==='hockey')&&r.number?'#'+r.number:'',job.mode==='hockey'?r.role:''].filter(Boolean):[trim(r.name||r.line1),r.number?'#'+r.number:'',r.noc,isWork(job.mode)?r.dept:''].filter(Boolean);
+ $('#canvas').innerHTML=art(job.mode,r,side,angle)+(tag?'<span class="corner">'+tag+'</span>':'')+
+ '<div class="canvastext">'+(modern&&!faces(r.side).includes(side)?t('No print on this side','Без нанесения на этой стороне'):cap.map(esc).join(' <span>·</span> ')||(blank()?t('Start typing in the first cell','Введите данные в первую ячейку'):t('No text','Без текста')))+'</div>';
+}
+function printViews(mode,r){
+ if(!newModes.includes(mode))return art(mode,r);
+ const parts=faces(r.side)||'FB', angles=mode==='wrestle'?(corner(r.corner)||'B'):'B';
+ return '<div class="proofViews">'+[...angles].flatMap(a=>[...parts].reverse().map(f=>'<div>'+art(mode,r,f,a)+'<small>'+(mode==='wrestle'?(a==='B'?t('Blue','Синий'):t('Red','Красный'))+' · ':'')+(f==='F'?t('Front','Грудь'):t('Back','Спина'))+'</small></div>')).join('')+'</div>';
+}
+
 const perPage=60;
-function save() {
-  historyStack.push(JSON.stringify(job));
-  if(historyStack.length>15 || historyStack.reduce((n,v)=>n+v.length,0)>12500000) historyStack.shift();
+function save(dirty=true) {
+  historyStack.push(JSON.stringify({job,active,filter,offset,side,angle}));
+  while(historyStack.length>1&&(historyStack.length>15||historyStack.reduce((n,v)=>n+v.length,0)>12500000))historyStack.shift();
+  if(dirty){job.demo=false;$('#toast').hidden=true;}
 }
 function undo() {
-  if(!historyStack.length) return;
-  job=JSON.parse(historyStack.pop()); active=Math.min(active,job.rows.length-1);
-  filter='all'; offset=Math.floor(active/perPage)*perPage;
+  if(!historyStack.length)return;
+  ({job,active,filter,offset,side,angle}=JSON.parse(historyStack.pop()));
+  $('#toast').hidden=true;
   render();
 }
-function commitJob(next) {
-  historyStack=[]; job=next; active=offset=0; filter='all';
-  if(modal.open) modal.close();
-  render();
+function undoNotice(msg){
+  toast(msg+'  ');
+  const b=document.createElement('button');
+  b.textContent=t('Undo','Отменить');b.onclick=undo;
+  $('#toast').append(b);
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,8200);
 }
-function replaceJob(next) {
-  if(job.demo) return commitJob(next);
-  show(t('Replace current roster?','Заменить текущий тираж?'),
-    '<p>'+t('Export any edits you want to keep to CSV before loading another roster.','Сначала сохраните нужные правки в CSV перед загрузкой другого списка.')+'</p>'+
-    footer(btn('close',t('Cancel','Отмена'))+btn('confirmReplace',t('Replace roster','Заменить тираж'),'check','main')));
-  bind('confirmReplace',()=>commitJob(next));
+function replaceJob(next,action){
+  save(false);job=next;active=offset=0;filter='all';side=angle='B';render();
+  $('#scroll').scrollTop=$('#scroll').scrollLeft=0;
+  undoNotice(action||t('Order loaded.','Заказ загружен.'));
 }
+function emptyJob(mode){
+  const roles=templates[mode].slice();
+  return {title:t('New order','Новый заказ'),mode,roles,rows:[roles.map(k=>k==='qty'?'1':'')],headers:[],allowed:[],rules:defaultLimits(mode),demo:false};
+}
+function startBlank(){
+  replaceJob(emptyJob(job.mode),job.demo?t('Demo cleared.','Демо очищено.'):t('New order created.','Создан новый заказ.'));
+  $('#grid input')?.focus({preventScroll:true});
+}
+function changeMode(mode,source=job){
+  if(mode===job.mode)return;
+  if(blank()){replaceJob(emptyJob(mode));$('#grid input')?.focus({preventScroll:true});return;}
+  const needed=templates[mode].slice(), roles=source.roles;
+  const optional={tee:['ink','side'],polo:['ink','side'],tank:['ink','side','fit'],wrestle:['fit','side'],vest:['color','ink','fit','role','side'],jacket:['color','ink','fit','role','side'],hockey:['ink','side','fit','badge'],team:['team']};
+  for(const k of optional[mode]||[])if(roles.includes(k)||source.hiddenKeys?.includes(k))needed.push(k);
+  const indices=needed.map(k=>{
+    let index=roles.indexOf(k);
+    if(index<0&&(k==='name'||k==='line1'))index=roles.indexOf(k==='name'?'line1':'name');
+    if(index<0)index=roles.findIndex((role,j)=>role==='skip'&&source.hiddenKeys?.[j]===k);
+    return index;
+  });
+  const extra=roles.map((_,j)=>j).filter(j=>!indices.includes(j));
+  if(needed.length+extra.length>MAX_COLS)return toast(t('Over 50 columns. Map columns first.','Больше 50 столбцов. Сначала назначьте поля.'));
+  const rows=source.rows.map(row=>[...indices.map((j,n)=>j<0?(needed[n]==='qty'?'1':''):row[j]),...extra.map(j=>row[j])]);
+  const headers=[...needed.map(field),...extra.map(j=>source.headers[j]||field(roles[j]))];
+  const hiddenKeys=[...needed.map(()=>null),...extra.map(j=>roles[j]==='skip'?source.hiddenKeys?.[j]:roles[j])];
+  replaceJob({...source,mode,roles:needed.concat(extra.map(()=>'skip')),rows,headers,hiddenKeys,allowed:[],rules:{...defaultLimits(mode),invoice:source.rules.invoice}},t('Product changed. Rows kept.','Изделие изменено. Строки сохранены.'));
+}
+
 const idsFor=k=>result.status.flatMap((s,i)=>k==='all'||k===s?[i]:[]);
 function refresh() {
   result=inspect(job);
   const m=result.layout;
+  const empty=blank();
+  if(empty){result.status=['draft'];result.issues=[[]];m.total=0;m.counts=[];m.invalid=0;m.groups=[];}
+  $('#share').disabled=$('#print').disabled=$('#gallery').disabled=$('#export').disabled=$('#expand').disabled=empty;
+  updateLabel();
   $('#filters').innerHTML=['all','error','warn','ok'].map(k=>
     '<button class="filter '+k+'" data-filter="'+k+'" aria-pressed="'+(filter===k)+'">'+
-    (k==='all'?'':icon(k))+label(k)+' <b>'+idsFor(k).length+'</b></button>').join('');
+    (k==='all'?'':icon(k))+label(k)+' <b>'+(empty?0:idsFor(k).length)+'</b></button>').join('');
   $('#tools').innerHTML=(job.mode==='team' && job.roles.join()===templates.team.join()?'<button class="textbtn morecols" data-act="morecols">'+t(fullGrid?'Less':'All fields',fullGrid?'Свернуть':'Все поля')+'</button>':'')+tool('undo','undo',t('Undo edit','Отменить правку'),historyStack.length?'':'disabled')+
     tool('normalize','wand',t('Normalize text','Очистить текст'))+tool('mapping','columns',t('Map columns','Назначить столбцы'));
-  $('#breakdown').innerHTML='<div class="sizes">'+m.counts.map(([s,n])=>'<div><span>'+esc(s)+'</span><b>'+n+'</b></div>').join('')+
-    '</div><div class="total">'+t('Total blanks','Всего заготовок')+' <strong>'+units(m.total)+'</strong></div>'+
-    (m.invalid?'<p class="error">'+t('Excluded, invalid quantity: ','Исключено строк с неверным количеством: ')+m.invalid+'</p>':'');
+  $('#breakdown').innerHTML='<div class="sizes '+(isWork(job.mode)?'worksize':'')+'">'+m.counts.map(([s,n])=>'<div><span>'+esc(s)+'</span><b>'+n+'</b></div>').join('')+
+    '</div>'+ (job.mode==='wrestle'&&!empty?'<div class="split">'+['B','R'].map(k=>swatch('corner',k)+t(k==='B'?'Blue':'Red',k==='B'?'Синий':'Красный')+' <b>'+m.groups.filter(g=>g.color===k).reduce((n,g)=>n+g.total,0)+'</b>').join('')+'</div>':'')+'<div class="total">'+t('Total blanks','Всего заготовок')+' <strong>'+units(m.total)+'</strong></div>'+
+    (m.invalid?'<p class="error">'+t('Excluded rows: ','Исключено строк с ошибками: ')+m.invalid+'</p>':'');
   $('#notice').innerHTML=result.mismatch?'<div class="alert error">'+icon('error')+t('Invoice mismatch. Expected ','Расхождение со счётом. Ожидалось ')+esc(job.rules.invoice)+t(', counted ', ', в списке ')+units(m.total)+'</div>':'';
-  $('#cardCount').textContent='('+job.rows.length+')';
+  $('#cardCount').textContent='('+(empty?0:job.rows.length)+')';
   const ticket=++hashTicket;
-  $('#revision').textContent='…';
+  $('#revision').textContent=empty?'':'…';if(empty)return;
   digest(proofModel(job)).then(hash=>{
     if(hashTicket===ticket) $('#revision').textContent=code(hash,m.total);
   }).catch(()=>{$('#revision').textContent=t('Use HTTPS or open locally','Откройте через HTTPS или локально');});
 }
 function render() {
   active=Math.max(0,Math.min(active,job.rows.length-1));
-  $('#samples').innerHTML='<span>'+t('Try a demo','Примеры')+'</span>'+modes.map((k,i)=>
-    '<button data-sample="'+k+'" aria-pressed="'+(job.demo && k===job.mode)+'">'+icon(k)+modeName(k)+'<b>'+[18,24,15][i]+'</b></button>').join('');
+  chooseBar();
   $('#rename').innerHTML=esc(job.title)+icon('edit');
   $('#demoTag').hidden=!job.demo;
   $('#expand').title=t('Blank stock breakdown','Сводка по заготовкам');
@@ -760,7 +998,7 @@ function cellData(i,j) {
   const v=job.rows[i][j];
   return {
     style:list.some(x=>x.level==='error')?'error':list.length?'warn':'',
-    html:mixed?marked(v,mixed.indexes):esc(v)
+    html:swatch(job.roles[j],v)+(mixed?marked(v,mixed.indexes):esc(v))
   };
 }
 function badge(i) {
@@ -774,7 +1012,7 @@ function grid() {
   const visible=ids.slice(offset,offset+perPage);
   $('#grid').classList.toggle('compact',!fullGrid && job.mode==='team' && job.roles.join()===templates.team.join());
   $('#grid').innerHTML='<thead><tr><th>#</th>'+job.roles.map((k,j)=>
-    '<th class="col-'+k+'"><button data-map="'+j+'">'+esc(k==='skip'?job.headers[j]||field(k):field(k))+icon('down')+'</button></th>').join('')+
+    '<th class="col-'+k+'"><button data-map="'+j+'">'+esc(k==='skip'?job.headers[j]||field(k):k==='name'&&job.mode==='wrestle'?t('Surname','Фамилия'):k==='dept'&&isWork(job.mode)?t('Back text','На спине'):field(k))+icon('down')+'</button></th>').join('')+
     '<th class="flag">'+t('Status','Статус')+'</th><th></th></tr></thead><tbody>'+
     (visible.length?visible.map(i=>'<tr data-i="'+i+'" class="'+(i===active?'selected':'')+'"><td><button class="rowid" data-pick="'+i+'">'+String(i+1).padStart(2,'0')+'</button></td>'+
       job.rows[i].map((v,j)=>{
@@ -789,9 +1027,8 @@ function preview() {
   const r=result.items[active];
   $('#stepper').innerHTML=tool('prev','left',t('Previous item','Предыдущее изделие'))+
     '<span>'+(active+1)+' / '+job.rows.length+'</span>'+tool('next','right',t('Next item','Следующее изделие'));
-  $('#canvas').innerHTML=art(job.mode,r)+
-    '<span class="corner">'+(r.size?esc(r.size):'× '+esc(r.qty||'1'))+'</span>'+
-    '<div class="canvastext">'+esc(trim(r.name||r.line1)||'—')+(r.number?' <span>·</span> #'+esc(r.number):'')+'</div>';
+  if(blank())$('#stepper').innerHTML='';
+  drawProduct(r);
   $$('#grid tr[data-i]').forEach(tr=>tr.classList.toggle('selected',+tr.dataset.i===active));
 }
 function pick(i,scroll=false) {
@@ -808,15 +1045,25 @@ function pick(i,scroll=false) {
   preview();
 }
 function editIssue(i) {
+  if(blank())return editRow(i);
   active=i;preview();
   const r=result.items[i], list=result.issues[i];
   show(t('Row ','Строка ')+(i+1)+' · '+(r.name||r.line1||'—'),
     (list.length?list.map((x,n)=>{
       const v=r[x.field];
       const explanations={
+        code:t('Use 3 uppercase Latin letters for NOC or 3–4 for a club.','Введите 3 заглавные латинские буквы для НОК или 3–4 для клуба.'),
+        angle:t('Use Red, Blue or Pair.','Укажите Красный, Синий или Пара.'),
+        height:t('Check the height range and reconcile any conflicting size entries.','Уточните рост, например 170–176. Сверьте рост в составном размере и отдельном столбце.'),
+        side:t('Use Front, Back or Both.','Введите Грудь, Спина или Обе.'),
+        swatch:t('Unknown color. Use #RRGGBB to see the fabric or print.','Цвет не распознан. Для предпросмотра укажите #RRGGBB.'),
+        contrast:t('Low simulated contrast. Check a physical sample.','Слабый контраст на экране. Проверьте образец ткани и краски.'),
         date:t('Compare with the original. A spreadsheet may have converted this value to a date.','Сверьте с оригиналом. Возможно, Excel превратил значение в дату.'),
-        mixed:t('The marked letters come from another alphabet and can print as blank boxes. Apply the 1-click fix or edit manually.','Выделенные буквы из другого алфавита (при печати могут дать пустой квадрат). Исправьте в 1 клик или вручную.'),
-        long:t('Characters / limit','Символов / лимит')+' · '+x.length+' / '+x.limit,
+        mixed:t('The marked letters use a different alphabet. Retype them in the correct script.','Выделенные буквы набраны в другом алфавите. Введите их заново в нужной раскладке.'),
+        long:t('Characters / limit','Символов / лимит')+' · '+x.length+' / '+x.limit+(job.mode==='wrestle'&&x.field==='name'?' · '+t('UWW § 2.4.2 allows Title Case over 8 letters.','По UWW § 2.4.2 длиннее 8 букв допускается строчными с заглавной.'):''),
+        zeroPair:t('NFHS and NCAA forbid 0 and 00 on the same basketball roster. Rows ','По правилам NFHS и NCAA нельзя заявлять 0 и 00 в одном составе. Строки '),
+        leagueNum:t('Number falls outside the selected league rulebook (NFHS digits 0–5 or FIVB 1–20).','Номер выходит за рамки выбранного регламента лиги (NFHS цифры 0–5 или FIVB 1–20).'),
+        gostStep:t('Standard GOST dual sizes pair adjacent even numbers (44-46, 48-50, 52-54, 56-58, 60-62).','Сдвоенные размеры по ГОСТ идут чётными парами с шагом 2 (44-46, 48-50, 52-54, 56-58, 60-62).'),
         duplicate:t('Same number in rows ','Одинаковый номер в строках '),
         clone:t('Matching rows ','Совпадающие строки '),
         size:t('Enter a size such as XS, M, 2XL or 140.','Укажите размер, например XS, M, 2XL или 140.'),
@@ -860,33 +1107,40 @@ function rules(rename=false) {
     number('small',t('4XS–XS · characters','4XS–XS · символов'))+number('adult',t('Adult · characters','Взрослые · символов'))+
     number('plate',t('Engraving · per line','Гравировка · на строку'))+number('invoice',t('Invoice qty · optional','По счёту · необязательно'))+'</div>'+
     '<p class="fine">'+t('Limits flag long text. Check actual print width with your production font.','Лимиты отмечают длинные строки. Проверьте ширину в макете с производственным шрифтом.')+'</p>'+
+    (['team','tank','hockey'].includes(job.mode)?'<label>'+t('League number rules','Регламент номеров лиги')+'<select id="league">'+
+       [['',t('Open (any digits)','Свободный (любые цифры)')],['nfhs',t('NFHS Basketball (digits 0–5, no 0+00)','Баскетбол NFHS (цифры 0–5, без 0+00)')],['fivb',t('FIVB Volleyball (1–20)','Волейбол FIVB (1–20)')]].map(([k,v])=>option(k,v,d.league||'')).join('')+'</select></label>':'')+
+    (newModes.includes(job.mode)?'<label>'+t('Print side for all rows','Сторона нанесения для всего заказа')+'<select id="printSide">'+
+       [['',t('Keep current settings','Оставить как есть')],['FB',t('Both','Обе')],['B',t('Back','Спина')],['F',t('Front','Грудь')]].map(([k,v])=>option(k,v,'')).join('')+'</select></label>':'')+
     (job.allowed.length?'<label class="row"><input type="checkbox" id="resetAllowed">'+t('Recheck allowed numbers','Проверить разрешённые дубли заново')+'</label>':'')+
     footer(btn('apply',t('Save rules','Сохранить'),'check','main')));
   if(rename) $('#order').select();
   bind('apply',()=>{
     const next={};
-    for(const k of Object.keys(d)) {
+    for(const k of ['small','adult','plate','invoice']) {
       const el=$('#'+k);
       if(!(k==='invoice' && !el.value) && !(Number.isSafeInteger(+el.value)&&+el.value>0)) {el.focus();return;}
       next[k]=el.value===''?'':+el.value;
     }
+    if($('#league')?.value) next.league=$('#league').value;
     if(!trim($('#order').value)) {$('#order').focus();return;}
     const update={...job,title:trim($('#order').value),rules:next,mode:$('#mode').value,allowed:$('#resetAllowed')?.checked?[]:job.allowed};
-    if(update.mode!==job.mode) return mapping(null,null,update);
-    save();job=update;modal.close();render();
+    if(update.mode!==job.mode) {modal.close();return changeMode(update.mode,update);}
+    const f=$('#printSide')?.value;
+    if(f&&!blank()){
+      if(!job.roles.includes('side')&&job.roles.length>=MAX_COLS)return toast(t('Column limit','Достигнут лимит столбцов'));
+      update.roles=job.roles.slice();
+      if(!update.roles.includes('side'))update.roles.push('side');
+      update.rows=job.rows.map(a=>{const row=a.slice();row[update.roles.indexOf('side')]=f;return row;});
+    }
+    save();job=update;job.demo=false;modal.close();render();
   });
 }
 function normalizeDialog() {
-  show(t('Normalize text','Очистка текста'),'<p>'+t('Trim whitespace, fix mixed Cyrillic/Latin lookalikes, or unify capitalization in mapped text columns. Review the result before printing.','Уберём лишние пробелы, исправим случайные буквы из чужой раскладки или приведём регистр имён, отделов и гравировки к единому виду.')+'</p>'+
-    '<div class="stack">'+btn('homoglyphs',t('Fix mixed alphabets & spaces','Исправить алфавиты и пробелы'),'check','main')+btn('space',t('Trim spaces only','Только пробелы'))+btn('upper',t('UPPERCASE','ВЕРХНИЙ РЕГИСТР'))+btn('title',t('Title Case','С Заглавной Буквы'))+'</div>');
-  for(const type of ['homoglyphs','space','upper','title']) bind(type,()=>{
+  show(t('Normalize text','Очистка текста'),'<p>'+t('Trim whitespace and remove hidden line breaks in mapped cells. Case changes apply to names, departments and engraving lines only. Review the result before printing.','Уберём лишние пробелы и скрытые переносы в выбранных столбцах. Регистр изменится только у имён, отделов и строк гравировки. Проверьте результат перед печатью.')+'</p>'+
+    '<div class="stack">'+btn('space',t('Trim spaces only','Только пробелы'))+btn('upper',t('UPPERCASE','ВЕРХНИЙ РЕГИСТР'))+btn('title',t('Title Case','С Заглавной Буквы'))+'</div>');
+  for(const type of ['space','upper','title']) bind(type,()=>{
     save();
-    job.rows=job.rows.map(row=>row.map((v,j)=>{
-      const role=job.roles[j];
-      if(role==='skip') return v;
-      if(type==='homoglyphs') return role==='size'?sizeCode(v):unifyScript(trim(v));
-      return normalize(v,['name','dept','line1','line2','line3'].includes(role)?type:'space');
-    }));
+    job.rows=job.rows.map(row=>row.map((v,j)=>job.roles[j]==='skip'?v:normalize(v,['name','dept','line1','line2','line3'].includes(job.roles[j])?type:'space')));
     modal.close();render();
   });
 }
@@ -895,7 +1149,7 @@ function normalizeDialog() {
 function mapping(raw=null,focus=null,source=job,title='') {
   const auto=raw?mapHeaders(raw[0]):source.roles;
   const hasHeader=raw && raw.length>1 && auto.some(k=>k!=='skip');
-  const mode=raw && hasHeader?(auto.includes('line1')?'plate':auto.includes('number')||auto.includes('team')?'team':auto.includes('dept')||auto.includes('fit')||auto.includes('color')?'hoodie':auto.includes('size') && source.mode==='plate'?'team':source.mode):source.mode;
+  const mode=raw && hasHeader?(auto.includes('corner')||auto.includes('noc')?'wrestle':auto.includes('height')?(isWork(source.mode)?source.mode:'jacket'):auto.includes('line1')?'plate':newModes.includes(source.mode)?source.mode:auto.includes('number')||auto.includes('team')?'team':auto.includes('dept')||auto.includes('fit')||auto.includes('color')?'hoodie':auto.includes('size') && source.mode==='plate'?'team':source.mode):source.mode;
   let roles=auto.slice();
   const width=roles.length;
   show(t('Map columns','Назначение столбцов'),
@@ -927,19 +1181,20 @@ function mapping(raw=null,focus=null,source=job,title='') {
   if(focus!=null) $('[data-col="'+focus+'"]').focus();
   bind('mapSave',()=>{
     const mode=$('#mode').value, h=raw && $('#headers').checked;
-    const cols=roles.filter(k=>k!=='skip'), need=mode==='plate'?['line1']:['name','size'];
+    const cols=roles.filter(k=>k!=='skip'), need=mode==='plate'?['line1']:mode==='wrestle'?['name','size','noc','corner']:['name','size'];
     const rows=raw?(h?raw.slice(1):raw):source.rows;
     const fail=s=>$('#mappingError').textContent=s;
     if(!rows.length) return fail(t('No items below the header.','Под заголовком нет данных.'));
     if(rows.length>MAX_ROWS) return fail(t('Limit: 5,000 rows.','Лимит — 5 000 строк.'));
     if(new Set(cols).size!==cols.length) return fail(t('Assign each role only once.','Каждую роль можно выбрать только один раз.'));
     if(!need.every(k=>cols.includes(k))) return fail(t('Required columns: ','Обязательные поля: ')+need.map(field).join(', '));
-    const next={...source,mode,roles,rows,allowed:[]};
+    const next={...source,mode,roles,rows,allowed:[],demo:false};
     if(raw) {
-      next.demo=false;next.headers=h?raw[0]:roles.map((_,j)=>'#'+(j+1));
-      next.title=trim($('#order').value)||t('New order','Новый заказ');next.rules={...source.rules,invoice:''};
+      next.hiddenKeys=[];next.demo=false;next.headers=h?raw[0]:roles.map((_,j)=>'#'+(j+1));
+      next.title=trim($('#order').value)||t('New order','Новый заказ');next.rules={...(mode===source.mode?source.rules:defaultLimits(mode)),invoice:''};
       replaceJob(next);
-    } else {save();job=next;filter='all';modal.close();render();}
+    } else {save();job=next;filter='all';render();}
+    modal.close();
   });
 }
 function importText(s,title) {
@@ -1004,13 +1259,16 @@ async function sendLink() {
     (local?'<p class="fine">'+t('The public link works after deployment. Preview this copy locally below.','Публичная ссылка заработает после выкладки сайта. Ниже можно открыть локальную копию.')+'</p>':'')+
     footer('<a class="btn" href="'+esc(testHref)+'" target="_blank" rel="noopener noreferrer">'+icon('eye')+t('Preview','Открыть')+'</a>'+btn('recopy',t('Copy link','Скопировать'),'copy','main')));
   const copy=()=>copyText(url,t('Proof link copied','Ссылка скопирована'));
-  bind('recopy',copy);await copy();
+  bind('recopy',copy);if(!local)await copy();
 }
 async function deliver(type,confirmed=false) {
   const errors=idsFor('error').length, warns=idsFor('warn').length;
-  if(result.layout.invalid || result.mismatch) {
-    show(t('Check quantities first','Сверьте количество'),'<p>'+t('Correct invalid quantities and any difference from the invoice before sending a proof.','Исправьте неверное количество и расхождение со счётом до согласования.')+'</p>'+footer(btn('close',t('Back to roster','К списку'))));
+  if(blank()||result.layout.invalid || result.mismatch) {
+    show(t('Check quantities first','Сверьте количество'),'<p>'+t('Check quantities, stock fields and invoice total before review.','Заполните заказ и сверьте количество, размер, рост и угол со счётом до согласования.')+'</p>'+footer(btn('close',t('Back to roster','К списку'))));
     return;
+  }
+  if(result.issues.some(issues=>issues.some(x=>['angle','side'].includes(x.key)))){
+    toast(t('Correct corner and print side first.','Проверьте угол и сторону нанесения.'));return;
   }
   if(!confirmed && (errors || warns)) {
     show(t('Review flagged rows','Проверьте отмеченные строки'),'<p>'+label('error')+' · '+errors+' &nbsp; '+label('warn')+' · '+warns+'</p><p>'+
@@ -1103,7 +1361,20 @@ function workspace() {
   $('#expand').onclick=()=>show(t('Blank stock breakdown','Сводка по заготовкам'),stockTable(result.layout)+'<p>'+units(result.layout.total)+'</p>',true);
   $('#export').onclick=exportCSV;
   $('#print').onclick=()=>deliver('pdf');$('#share').onclick=()=>deliver('link');
-  $('#samples').onclick=e=>{const el=e.target.closest('[data-sample]');if(el) replaceJob(demo(el.dataset.sample));};
+  $('#samples').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.mode)return changeMode(b.dataset.mode);
+    openPicker(b.id==='showDemos');
+  };
+  $('#fresh').onclick=()=>startBlank();
+  $('#views').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.face)side=b.dataset.face;
+    if(b.dataset.angle)angle=b.dataset.angle;
+    preview();
+  };
+  document.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.code==='KeyZ'||e.key==='z')&&!modal.open&&
+      (!e.target.matches('input,textarea')||blank())){e.preventDefault();undo();}
+  });
   $('#paste').onclick=pasteDialog;$('#import').onclick=()=>$('#file').click();
   $('#file').onchange=e=>{importFile(e.target.files[0]);e.target.value='';};
   document.addEventListener('paste',e=>{
@@ -1156,13 +1427,8 @@ function decision(i) {
 function reviewProgress() {
   const {states}=review;
   const done=states.filter(s=>s.ok || s.edit && trim(s.comment)).length, changes=states.some(s=>s.edit);
-  const unflagged=states.filter(s=>!s.edit), allChecked=unflagged.length>0 && unflagged.every(s=>s.ok);
   $('#progress').textContent=done+' / '+states.length+' '+t('reviewed','проверено');
   $('#meter').value=done;
-  if($('#checkAll')) {
-    $('#checkAll').hidden=!unflagged.length;
-    $('#checkAll').textContent=allChecked?t('Uncheck all','Снять отметки'):t('Check all','Отметить все');
-  }
   $('#answer').disabled=done!==states.length;
   $('#answer').textContent=changes?t('Copy corrections','Скопировать правки'):t('Copy approval','Скопировать подтверждение');
   if($('#send')) $('#send').disabled=done!==states.length;
@@ -1184,7 +1450,7 @@ function renderReview() {
     t('Check each item or request an edit with a comment. Use the text and size labels for approval. Illustrations show approximate placement only.','Отметьте каждую проверенную позицию или укажите правку в комментарии. Сверяйте текст и размеры по подписям. Изображения схематичные.')+'</p>'+
     stockTable(layout)+'</section><div class="cards">'+items.map((r,i)=>card(mode,r,i,decision(i))).join('')+'</div>'+
     '<pre id="reply" hidden></pre><div class="answerbar panel"><div><b id="progress" aria-live="polite"></b><progress id="meter" max="'+items.length+'"></progress></div><div class="row">'+
-    '<button id="checkAll" class="btn" type="button"></button><button id="answer" class="btn main" disabled></button>'+(navigator.share?'<button id="send" class="btn" disabled aria-label="'+t('Share','Отправить')+'">'+icon('send')+'</button>':'')+'</div></div>'+
+    '<button id="answer" class="btn main" disabled></button>'+(navigator.share?'<button id="send" class="btn" disabled aria-label="'+t('Share','Отправить')+'">'+icon('send')+'</button>':'')+'</div></div>'+
     '<p class="fine">'+t('Send the copied reply to the shop. Closing this tab clears your decisions.','Передайте скопированный ответ в цех. При закрытии вкладки отметки пропадут.')+'</p>';
   const rerender=i=>{
     const body=$$('.carddata')[i];
@@ -1205,19 +1471,7 @@ function renderReview() {
     if(e.target.dataset.note===undefined)return;
     review.states[+e.target.dataset.note].comment=e.target.value;reviewProgress();
   };
-  $('#checkAll').onclick=()=>{
-    const unflagged=review.states.filter(s=>!s.edit);
-    const nextOk=!unflagged.every(s=>s.ok);
-    review.states.forEach((s,i)=>{
-      if(!s.edit) {
-        s.ok=nextOk;
-        const cb=main.querySelector('[data-ok="'+i+'"]');
-        if(cb) cb.checked=nextOk;
-      }
-    });
-    reviewProgress();
-  };
-    $('#answer').onclick=()=>copyText(reply(),t('Reply copied. Send it to your print shop.','Ответ скопирован. Отправьте его в цех.'));
+  $('#answer').onclick=()=>copyText(reply(),t('Reply copied. Send it to your print shop.','Ответ скопирован. Отправьте его в цех.'));
   if($('#send')) $('#send').onclick=async()=>{
     try{await navigator.share({text:reply()});}catch(e){if(e.name!=='AbortError') $('#answer').click();}
   };

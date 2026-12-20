@@ -43,4 +43,13 @@ Allow: /
 User-agent: meta-externalfetcher
 Allow: /
 
+User-agent: GoogleOther
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
 Sitemap: https://blackpirat888.github.io/ProofRoster/sitemap.xml
