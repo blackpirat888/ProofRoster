@@ -1,0 +1,31 @@
+/* Shared across static SEO studio pages and multi-language subpages. */
+html:not([lang|=en]) :is(span,pre)[lang=en],
+html:not([lang|=ru]) :is(span,pre)[lang=ru],
+html:not([lang|=de]) :is(span,pre)[lang=de],
+html:not([lang|=es]) :is(span,pre)[lang=es],
+html:not([lang|=zh]) :is(span,pre)[lang=zh],
+html:not([lang|=ja]) :is(span,pre)[lang=ja],
+html:not([lang|=ko]) :is(span,pre)[lang=ko]{display:none!important}
+
+#language{
+ box-sizing:border-box;display:grid;align-items:stretch;
+ grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.14fr) repeat(2,minmax(0,1.47fr));
+ width:min(380px,100%);flex:none;padding:3px;gap:0;
+ border:1px solid #766d4a;border-radius:999px;background:#090c0b;color:#cdceca;
+}
+#language :is(button,a){
+ box-sizing:border-box;font:700 14px/1.2 system-ui,sans-serif;
+ height:36px;min-width:0;background:none;border:0;cursor:pointer;
+ display:flex;align-items:center;justify-content:center;border-radius:999px;
+ color:inherit;padding:0;white-space:nowrap;touch-action:manipulation;text-decoration:none;
+}
+#language :is(button,a):hover{color:#ffeda9;background:#22251e}
+#language :is(button[aria-pressed=true],a[aria-current=page],a[aria-pressed=true]){background:linear-gradient(120deg,#f7eab3,#e9cd79);color:#121611}
+#language :is(button,a):focus-visible{outline:2px solid #f4d992;outline-offset:1px;z-index:1}
+:root[data-theme=light] #language{background:#fffcf2;border-color:#ab9354;color:#554826}
+:root[data-theme=light] #language :is(button,a):hover:not([aria-pressed=true]):not([aria-current=page]){background:#f5edcf;color:#201b10}
+:root[data-theme=light] #language :is(button,a):focus-visible{outline-color:#8a6a18}
+@media (max-width:410px){
+ #language{width:100%}
+ #language :is(button,a){font-size:12px;height:34px}
+}

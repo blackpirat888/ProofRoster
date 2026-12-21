@@ -16,7 +16,8 @@ function engine(streams=true) {
   return context.ProofRoster;
 }
 const c=engine(), fallback=engine(false), base=c.BASE_URL;
-const files=['.nojekyll','index.html','app.js','styles.css','proof/index.html','legal/index.html',
+const files=['.nojekyll','index.html','ru/index.html','de/index.html','es/index.html','zh/index.html','ja/index.html','ko/index.html',
+  'app.js','styles.css','languages.css','proof/index.html','legal/index.html',
   'csv-roster-check/index.html','robots.txt','sitemap.xml','llms.txt','README.md','ops/test.cjs'];
 const pages=files.filter(f=>f.endsWith('.html'));
 const canon=f=>base+'/'+f.replace(/index\.html$/,'');
@@ -264,20 +265,30 @@ test('Relative links, static assets, anchors and README targets resolve',()=>{
   for(const [,link] of read('README.md').matchAll(/\]\(([^)]+)\)/g)) verify('README.md',link);
   for(const [,url] of read('styles.css').matchAll(/url\(\s*['"]?([^)'"]+)/gi)) verify('styles.css',url);
   for(const [,url] of source.matchAll(/new URL\('([^']+)'/g)) verify('index.html',url);
+  for(const loc of ['ru','de','es','zh','ja','ko']) verify(loc+'/index.html','../proof/index.html');
 });
-test('Canonical URLs, bilingual controls, schema and sitemap',()=>{
+test('Canonical URLs, 7-language static studio cluster, schema and sitemap',()=>{
   const map=read('sitemap.xml');
-  same([...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).sort(),pages.map(canon).sort());
-  assert.equal((map.match(/<lastmod>2026-12-19<\/lastmod>/g)||[]).length,pages.length);
+  const indexable=pages.filter(f=>f!=='proof/index.html');
+  same([...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).sort(),indexable.map(canon).sort());
+  assert.equal((map.match(/<lastmod>2026-12-21<\/lastmod>/g)||[]).length,indexable.length);
+  assert(read('proof/index.html').includes('name="robots" content="noindex, nofollow"'));
   for(const f of pages) {
-    const html=read(f);assert(html.includes('rel="canonical" href="'+canon(f)+'"'));
-    for(const l of ['en','ru']) {assert(html.includes('data-lang="'+l+'"'));assert(html.includes(canon(f)+'?lang='+l));}
+    const html=read(f);assert(html.includes('rel="canonical" href="'+canon(f)+'"'),f+' canonical');
+    for(const l of ['en','ru','de','es','zh','ja','ko']) assert(html.includes('data-lang="'+l+'"'),f+' data-lang '+l);
   }
-  const graph=JSON.parse(read('index.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
-  assert(graph.some(n=>n['@type']==='Organization'&&n['@id']==='https://blackpirat888.github.io/#studio'));
-  assert(graph.some(n=>n['@type']==='WebApplication'&&n.url===base+'/'&&+n.offers.price===0));
+  for(const [lc,hl,rel] of [['en','en','index.html'],['ru','ru','ru/index.html'],['de','de','de/index.html'],['es','es','es/index.html'],['zh','zh-Hans','zh/index.html'],['ja','ja','ja/index.html'],['ko','ko','ko/index.html']]) {
+    const html=read(rel);
+    assert(html.includes('<html lang="'+hl+'"'),rel+' html lang');
+    assert(!html.includes('<span lang="'),rel+' pure single-language static DOM');
+    assert(html.includes('hreflang="zh-Hans" href="'+base+'/zh/"'),rel+' zh-Hans hreflang');
+    assert(html.includes('hreflang="x-default" href="'+base+'/"'),rel+' x-default hreflang');
+    const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+    assert(graph.some(n=>n['@type']==='Organization'&&n['@id']==='https://blackpirat888.github.io/#studio'));
+    assert(graph.some(n=>n['@type']==='WebApplication'&&n.url===canon(rel)&&n.inLanguage===hl&&+n.offers.price===0),rel+' JSON-LD');
+  }
   assert(read('legal/index.html').includes('blackpirat888@gmail.com'));
-  assert(read('llms.txt').includes(base+'/'));
+  assert(read('llms.txt').includes(base+'/zh/'));
 });
 test('Robots · 15 explicit allow groups and sitemap',()=>{
   const robots=read('robots.txt').replace(/\r/g,'');

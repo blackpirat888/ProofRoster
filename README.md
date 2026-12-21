@@ -3,6 +3,8 @@
 **10 Garment & Award Profiles · Duplicate Number & Mixed-Alphabet Guard · Blank Stock Sum · Serverless `#proof` Client Approval**  
 *100% Client-Side Browser App (`$0` Free) · Zero Sign-Up · Zero Server Uploads · Engineered by Colibri Labs*
 
+[English](https://blackpirat888.github.io/ProofRoster/) · [Русский](https://blackpirat888.github.io/ProofRoster/ru/) · [Deutsch](https://blackpirat888.github.io/ProofRoster/de/) · [Español](https://blackpirat888.github.io/ProofRoster/es/) · [中文](https://blackpirat888.github.io/ProofRoster/zh/) · [日本語](https://blackpirat888.github.io/ProofRoster/ja/) · [한국어](https://blackpirat888.github.io/ProofRoster/ko/)
+
 <p align="center">
   <a href="https://blackpirat888.github.io/ProofRoster/">
     <img src="./assets/og-cover.png" alt="ProofRoster v2.0 — Team Jersey, Workwear & Merch Roster Preflight" width="100%" />
@@ -22,10 +24,10 @@
 
 | Module | Platform | Status | Direct Link |
 | :--- | :--- | :--- | :--- |
-| **ProofRoster / Тираж v2.0 Workspace** | Desktop & Mobile Browser (`EN` / `RU`) | 🟢 **Live (`$0` Free)** | [https://blackpirat888.github.io/ProofRoster/](https://blackpirat888.github.io/ProofRoster/) |
+| **ProofRoster / Тираж v2.0 Workspace** | Desktop & Mobile Browser (`7` UI Languages) | 🟢 **Live (`$0` Free)** | [EN](https://blackpirat888.github.io/ProofRoster/) · [RU](https://blackpirat888.github.io/ProofRoster/ru/) · [DE](https://blackpirat888.github.io/ProofRoster/de/) · [ES](https://blackpirat888.github.io/ProofRoster/es/) · [中文](https://blackpirat888.github.io/ProofRoster/zh/) · [日本語](https://blackpirat888.github.io/ProofRoster/ja/) · [한국어](https://blackpirat888.github.io/ProofRoster/ko/) |
 | **Client `#proof` Read-Only Sign-Off** | Zero-Backend URL Fragment Verifier | 🟢 **Live (`$0` Free)** | [https://blackpirat888.github.io/ProofRoster/proof/](https://blackpirat888.github.io/ProofRoster/proof/) |
-| **CSV & Excel Roster Preflight Guide** | Print-Shop Reference (`EN` / `RU`) | 🟢 **Live (`$0` Free)** | [https://blackpirat888.github.io/ProofRoster/csv-roster-check/](https://blackpirat888.github.io/ProofRoster/csv-roster-check/) |
-| **Official Legal Page** | Privacy Policy & Terms (`EN` / `RU`) | 🟢 **Live** | [https://blackpirat888.github.io/ProofRoster/legal/](https://blackpirat888.github.io/ProofRoster/legal/) |
+| **CSV & Excel Roster Preflight Guide** | Print-Shop Reference (`7` UI Languages) | 🟢 **Live (`$0` Free)** | [https://blackpirat888.github.io/ProofRoster/csv-roster-check/](https://blackpirat888.github.io/ProofRoster/csv-roster-check/) |
+| **Official Legal Page** | Privacy Policy & Terms (`7` UI Languages) | 🟢 **Live** | [https://blackpirat888.github.io/ProofRoster/legal/](https://blackpirat888.github.io/ProofRoster/legal/) |
 
 ---
 
@@ -49,7 +51,7 @@
 <summary><kbd>🔒 &nbsp; Privacy Policy & Terms Summary — ProofRoster v2.0 (EN / RU)</kbd></summary>
 
 - **Full Canonical Legal Text (EN / RU):** [https://blackpirat888.github.io/ProofRoster/legal/](https://blackpirat888.github.io/ProofRoster/legal/)
-- **Local Browser Processing:** No roster rows, names, or CSV files are uploaded to Colibri Labs servers. Active drafts live in `localStorage` until cleared with **Clear Demo / Reset**.
+- **Local Browser Processing:** No roster rows, names, or CSV files are uploaded to Colibri Labs servers. The app keeps the order in memory. It uses `localStorage` for language and theme preferences. Save your CSV before closing the tab.
 - **`#proof` Link Sharing:** Anyone holding a `#proof` link can view the encoded roster names and sizes; share links only with authorized order participants and do not enter sensitive personal IDs or medical records.
 
 </details>
@@ -62,3 +64,14 @@
 - **Developer Support:** [blackpirat888@gmail.com](mailto:blackpirat888@gmail.com)
 
 © 2026–2027 **Colibri Labs**. All rights reserved.
+
+
+### Deutsch · Español · 中文 · 日本語 · 한국어
+
+- **Deutsch** — Wählen Sie oben **DE**. Die [UTF-8-Beispieldatei](examples/team-de.csv) enthält Name, Nummer, Größe, Team und Menge. Die Druckfreigabe öffnet sich in der ausgewählten Sprache.
+- **Español** — Elija **ES** en la parte superior. El [ejemplo en UTF-8](examples/team-es.csv) incluye nombre, dorsal, talla, equipo y cantidad. El enlace de revisión se abre en el idioma seleccionado.
+- **한국어** — 상단 메뉴에서 한국어를 선택하세요. [UTF-8 예제](examples/team-ko.csv)를 사용하면 이름, 번호, 사이즈, 팀, 수량이 자동으로 연결됩니다. 고객에게 보내는 시안 링크에도 선택한 언어가 적용됩니다.
+- **日本語** — 上部のメニューで日本語を選択してください。[UTF-8のサンプル](examples/team-ja.csv)では氏名、背番号、サイズ、チーム、数量が自動的に割り当てられます。お客様用の校正リンクにも選択した言語が反映されます。
+- **简体中文** — 在顶部菜单中选择简体中文。导入 [UTF-8 示例](examples/team-zh.csv)后，系统会自动识别姓名、号码、尺码、队伍和数量。客户打开校样链接时会看到所选语言。
+
+The language menu covers the workspace, CSV guide, gallery, review, print sheets and legal pages. It leaves imported names and other order values unchanged. Use CSV UTF-8 for multilingual spreadsheets. Deploy all pages together with app.js, styles.css and languages.css. The language buttons work with the keyboard, including the arrow keys, Home and End. Use ?lang=de or ?lang=es to open a particular language directly. Run `node ops/test-i18n.cjs` for the language checks.

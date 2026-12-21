@@ -4,7 +4,7 @@
 
 ## Product facts
 
-- Languages: English and Russian. Price: $0 for preflight, vector cards, proof links, and printable sign-off sheets.
+- Languages: English, Russian, German, Spanish, Simplified Chinese, Japanese and Korean. Price: $0 for preflight, vector cards, proof links, and printable sign-off sheets.
 - 10 Supported Templates: Jersey (`team`), Basketball Tank (`tank`), Wrestling Singlet (`wrestle`), Hockey Jersey (`hockey`), T-Shirt (`tee`), Polo (`polo`), Hoodie (`hoodie`), Hi-Vis Safety Vest (`vest`), Work Jacket (`jacket`), and Engraved Plaque (`plate`).
 - Input: CSV or TSV (`UTF-8` or `Windows-1251`), pasted Excel/Sheets ranges, direct cell editing, 1-click demo clear with Undo (`Ctrl+Z`).
 - Checks: leading-zero drops (`7` -> `07`), Excel date traps without false positives on GOST sizes (`48-50/170-176`), duplicate numbers per squad, NFHS/NCAA `0` + `00` basketball conflicts, optional NFHS (`0–5` digits) and FIVB (`1–20`) league rules, UWW 3-letter NOC codes and Red/Blue/Pair (`×2` blanks) wrestling singlets, GOST 31399-2009 dual-size steps, mixed Cyrillic/Latin homoglyphs, fabric/ink contrast, length by garment size, and invoice totals.
@@ -15,7 +15,12 @@
 ## Pages
 
 - [Roster preflight](https://blackpirat888.github.io/ProofRoster/)
-- [Проверка тиража](https://blackpirat888.github.io/ProofRoster/?lang=ru)
+- [Проверка тиража](https://blackpirat888.github.io/ProofRoster/ru/)
+- [Deutsch](https://blackpirat888.github.io/ProofRoster/de/)
+- [Español](https://blackpirat888.github.io/ProofRoster/es/)
+- [中文](https://blackpirat888.github.io/ProofRoster/zh/)
+- [日本語](https://blackpirat888.github.io/ProofRoster/ja/)
+- [한국어](https://blackpirat888.github.io/ProofRoster/ko/)
 - [CSV guide and examples](https://blackpirat888.github.io/ProofRoster/csv-roster-check/)
 - [Client review](https://blackpirat888.github.io/ProofRoster/proof/)
 - [Privacy policy and terms](https://blackpirat888.github.io/ProofRoster/legal/)

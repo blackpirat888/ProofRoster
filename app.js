@@ -6,6 +6,251 @@ const MAX_ROWS = 5000, MAX_COLS = 50, MAX_BYTES = 5 * 1024 * 1024;
 const MAX_URL = 7600, MAX_PROOF = 256 * 1024;
 const defaults = {small:10, adult:14, plate:24, invoice:''};
 
+// UI strings only. Never translate roster values or include labels in the revision.
+const languages=['en','ru','de','es','zh','ja','ko'];
+const knownLang=x=>languages.includes(x);
+const localeCode=value=>{
+  const code=String(value||'').toLowerCase().replaceAll('_','-');
+  if(['zh-cn','zh-hans','zh-sg','zh-hans-cn','zh-hans-sg'].includes(code))return 'zh';
+  if(/^de-(de|at|ch|li|lu)$/.test(code))return 'de';
+  if(/^es-([a-z]{2}|419)$/.test(code))return 'es';
+  if(code==='ja-jp')return 'ja';
+  if(code==='ko-kr')return 'ko';
+  return knownLang(code)?code:'';
+};
+let lang='en';
+// Translations in languages.slice(2) order: de, es, zh-Hans, ja, ko.
+const localWords={
+  "Name":["Name","Nombre","姓名","氏名","이름"],
+  "Number":["Nummer","Dorsal","号码","背番号","번호"],
+  "Size":["Größe","Talla","尺码","サイズ","사이즈"],
+  "Role":["Rolle","Función","角色","役割","역할"],
+  "Team":["Team","Equipo","队伍","チーム","팀"],
+  "Qty":["Menge","Cantidad","数量","数量","수량"],
+  "Department":["Abteilung","Departamento","部门","部署","부서"],
+  "Fit":["Schnitt","Corte","版型","フィット","핏"],
+  "Color":["Farbe","Color","颜色","カラー","색상"],
+  "Line 1":["Zeile 1","Línea 1","第1行","1行目","1행"],
+  "Line 2":["Zeile 2","Línea 2","第2行","2行目","2행"],
+  "Line 3":["Zeile 3","Línea 3","第3行","3行目","3행"],
+  "Ignore":["Ignorieren","Ignorar","忽略","除外","제외"],
+  "Jersey":["Trikot","Camiseta","球衣","ユニフォーム","유니폼"],
+  "Hoodie":["Hoodie","Sudadera","连帽衫","パーカー","후드티"],
+  "Plaque":["Plakette","Placa","铭牌","プレート","명판"],
+  "T-shirt":["T-Shirt","Camiseta básica","T恤","Tシャツ","티셔츠"],
+  "Polo":["Poloshirt","Polo","Polo衫","ポロシャツ","폴로셔츠"],
+  "Tank top":["Tanktop","Sin mangas","运动背心","タンクトップ","민소매 셔츠"],
+  "Wrestling singlet":["Ringertrikot","Maillot de lucha","摔跤服","レスリングシングレット","레슬링 싱글렛"],
+  "Hi-vis vest":["Warnweste","Chaleco reflectante","反光背心","高視認性ベスト","고시인성 조끼"],
+  "Work jacket":["Arbeitsjacke","Chaqueta de trabajo","工装夹克","作業ジャケット","작업 재킷"],
+  "Hockey jersey":["Eishockeytrikot","Camiseta de hockey","冰球服","アイスホッケージャージ","아이스하키 유니폼"],
+  "Merch":["Fanartikel","Artículos promocionales","定制商品","グッズ","굿즈"],
+  "Sports":["Sport","Deporte","运动服","スポーツ","스포츠"],
+  "Workwear":["Arbeitskleidung","Ropa de trabajo","工作服","作業着","작업복"],
+  "Awards":["Auszeichnungen","Premios","奖牌奖品","表彰用品","시상용품"],
+  "Code":["Code","Código","代码","コード","코드"],
+  "Corner":["Ecke","Esquina","角位","コーナー","코너"],
+  "Height":["Körpergröße","Estatura","身高","身長","신장"],
+  "Weight, kg":["Gewicht, kg","Peso, kg","体重（kg）","体重（kg）","체중(kg)"],
+  "Chest":["Brustaufdruck","Texto del pecho","胸前文字","胸の文字","가슴 문구"],
+  "Ink":["Druckfarbe","Tinta","油墨颜色","インク色","잉크 색상"],
+  "Print side":["Druckseite","Cara de impresión","印刷面","印刷面","인쇄 면"],
+  " pcs":[" Stk."," uds.","件","点","개"],
+  "Close":["Schließen","Cerrar","关闭","閉じる","닫기"],
+  "Product":["Produkt","Producto","产品","製品","제품"],
+  "Light theme":["Helles Design","Tema claro","浅色模式","ライトモード","라이트 모드"],
+  "Dark theme":["Dunkles Design","Tema oscuro","深色模式","ダークモード","다크 모드"],
+  "Copy manually":["Manuell kopieren","Copiar manualmente","手动复制","手動でコピー","직접 복사"],
+  "Total":["Gesamt","Total","合计","合計","합계"],
+  "Red":["Rot","Rojo","红色","赤","빨강"],
+  "Blue":["Blau","Azul","蓝色","青","파랑"],
+  " × pair":[" × Paar"," × par"," × 一对"," × ペア"," × 한 쌍"],
+  "Check code":["Code prüfen","Revisar código","检查代码","コードを確認","코드 확인"],
+  "Contrast":["Kontrast","Contraste","对比度","コントラスト","대비"],
+  "Draft":["Entwurf","Borrador","草稿","下書き","초안"],
+  "0 & 00 conflict":["0 und 00","0 y 00 en conflicto","0 与 00 冲突","0と00が混在","0과 00 중복"],
+  "League rule":["Ligaregel","Regla de la liga","联赛规则","リーグ規定","리그 규정"],
+  "GOST step":["GOST-Stufung","Intervalo GOST","GOST 号差","GOSTの刻み幅","GOST 간격"],
+  "Missing zero?":["Null fehlt?","¿Falta un cero?","缺少前导零？","先頭の0が欠落？","앞자리 0 누락?"],
+  "Duplicate no.":["Nr. doppelt","Dorsal repetido","号码重复","番号の重複","번호 중복"],
+  "Duplicate row":["Zeile doppelt","Fila duplicada","行重复","行の重複","행 중복"],
+  "Mixed scripts":["Alphabete gemischt","Alfabetos mixtos","混用字母","異なる文字の混在","문자 혼용"],
+  "Too long":["Zu lang","Texto largo","文字过长","文字数超過","길이 초과"],
+  "Whitespace":["Leerraum","Espacios","多余空白","空白","공백"],
+  "Letter case":["Großschreibung","Mayúsculas","大小写","大文字・小文字","대소문자"],
+  "Excel date?":["Excel-Datum?","¿Fecha de Excel?","Excel 日期？","Excelの日付？","Excel 날짜?"],
+  "Check size":["Größe prüfen","Revisar talla","检查尺码","サイズを確認","사이즈 확인"],
+  "Invalid qty":["Menge prüfen","Revisar cantidad","数量无效","数量エラー","수량 오류"],
+  "Missing value":["Wert fehlt","Falta un dato","缺少数据","未入力","값 누락"],
+  "Check number":["Nummer prüfen","Revisar dorsal","检查号码","番号を確認","번호 확인"],
+  "Clear":["OK","Sin errores","正常","問題なし","정상"],
+  "Warnings":["Hinweise","Avisos","警告","警告","경고"],
+  "Errors":["Fehler","Errores","错误","エラー","오류"],
+  "All rows":["Alle","Todas","全部","全行","전체"],
+  "Clear demo":["Demo löschen","Borrar ejemplo","清空示例","サンプルを消去","예시 지우기"],
+  "New order":["Neuer Auftrag","Nuevo pedido","新建订单","新規注文","새 주문"],
+  "More":["Mehr","Más","更多","その他","더 보기"],
+  "Demo orders":["Beispiele","Ejemplos","示例订单","注文サンプル","주문 예시"],
+  "Replace the current roster with an example. Undo restores your order.":["Ein Beispiel ersetzt die aktuelle Liste. Mit „Rückgängig“ holen Sie Ihren Auftrag zurück.","El ejemplo sustituirá la lista actual. Puede recuperar el pedido con «Deshacer».","示例将替换当前名单。点击“撤销”即可恢复原订单。","現在の名簿をサンプルに置き換えます。「元に戻す」で元の注文に戻せます。","현재 명단을 예시로 바꿉니다. 실행 취소를 누르면 기존 주문을 복원할 수 있습니다."],
+  "Keep your rows. Extra columns stay in the editor as ignored fields.":["Ihre Zeilen bleiben erhalten. Zusätzliche Spalten bleiben im Editor und werden bei der Prüfung ignoriert.","Se conservan las filas. Las columnas adicionales se mantienen en el editor y se omiten en la revisión.","保留现有行。多余的列会留在编辑器中并标为“忽略”。","現在の行は保持されます。余分な列は「除外」として編集画面に残ります。","기존 행은 유지됩니다. 사용하지 않는 열은 편집기에 남아 있지만 검사에서 제외됩니다."],
+  "Load demo order":["Beispiel laden","Cargar pedido de ejemplo","加载示例订单","注文サンプルを読み込む","주문 예시 불러오기"],
+  "Select product":["Produkt wählen","Elegir producto","选择产品","製品を選択","제품 선택"],
+  "Back":["Rückseite","Reverso","背面","背面","뒷면"],
+  "Front":["Vorderseite","Anverso","正面","前面","앞면"],
+  "Chest emblem":["Brustemblem","Emblema en el pecho","胸前徽标","胸のエンブレム","가슴 엠블럼"],
+  "No print on this side":["Kein Druck auf dieser Seite","Sin impresión en esta cara","此面不印刷","この面には印刷しません","이 면에는 인쇄하지 않습니다"],
+  "Start typing in the first cell":["Geben Sie Text in die erste Zelle ein","Escriba en la primera celda","请在第一个单元格中输入","最初のセルに入力してください","첫 번째 셀에 입력하세요"],
+  "No text":["Kein Text","Sin texto","无文字","文字なし","문구 없음"],
+  "Undo":["Rückgängig","Deshacer","撤销","元に戻す","실행 취소"],
+  "Order loaded.":["Auftrag geladen.","Pedido cargado.","已加载订单。","注文を読み込みました。","주문을 불러왔습니다."],
+  "Demo cleared.":["Demo gelöscht.","Ejemplo borrado.","已清空示例。","サンプルを消去しました。","예시를 지웠습니다."],
+  "New order created.":["Neuer Auftrag erstellt.","Nuevo pedido creado.","已创建新订单。","新規注文を作成しました。","새 주문을 만들었습니다."],
+  "Over 50 columns. Map columns first.":["Mehr als 50 Spalten. Ordnen Sie zuerst die Spalten zu.","Hay más de 50 columnas. Asigne primero las columnas.","超过 50 列，请先匹配列。","列数が50を超えています。先に列を割り当ててください。","열이 50개를 초과합니다. 먼저 열을 지정하세요."],
+  "Product changed. Rows kept.":["Produkt geändert. Die Zeilen wurden übernommen.","Producto cambiado. Se han conservado las filas.","已更换产品并保留原有行。","製品を変更しました。行は保持されています。","제품을 변경했습니다. 기존 행은 유지됩니다."],
+  "Undo edit":["Änderung rückgängig machen","Deshacer cambio","撤销编辑","編集を元に戻す","편집 취소"],
+  "Normalize text":["Text vereinheitlichen","Normalizar texto","整理文本","文字を整える","텍스트 정리"],
+  "Map columns":["Spalten zuordnen","Asignar columnas","匹配列","列の割り当て","열 지정"],
+  "Total blanks":["Rohlinge gesamt","Total de piezas base","所需坯件总数","必要な無地製品の総数","필요한 무지 제품 수"],
+  "Excluded rows: ":["Ausgeschlossene Zeilen ","Filas excluidas ","已排除的行数 ","除外した行数 ","제외된 행 수 "],
+  "Invoice mismatch. Expected ":["Abweichung zur Rechnung. Erwartet ","La cantidad no coincide con la factura. Se esperaban ","数量与发票不符。发票数量 ","請求書と数量が一致しません。請求数 ","청구 수량과 다릅니다. 청구 수량 "],
+  ", counted ":[", gezählt ",", se contaron ","，统计数量 ","、集計数 ",", 집계 수량 "],
+  "Use HTTPS or open locally":["HTTPS verwenden oder lokal öffnen","Use HTTPS o abra la aplicación localmente","请通过 HTTPS 或本地文件打开","HTTPSまたはローカルファイルで開いてください","HTTPS 또는 로컬 파일로 여세요"],
+  "Blank stock breakdown":["Rohlinge nach Größe und Variante","Desglose de piezas base","坯件数量明细","無地製品の内訳","무지 제품 수량 상세"],
+  "Surname":["Nachname","Apellido","姓氏","姓","성"],
+  "Back text":["Rückentext","Texto de la espalda","背面文字","背面の文字","뒷면 문구"],
+  "Status":["Status","Estado","状态","状態","상태"],
+  "Row actions":["Zeilenaktionen","Acciones de fila","行操作","行の操作","행 작업"],
+  "No rows in this view":["Keine Zeilen in dieser Ansicht","No hay filas en esta vista","当前视图没有数据行","表示する行がありません","표시할 행이 없습니다"],
+  "Previous page":["Vorherige Seite","Página anterior","上一页","前のページ","이전 페이지"],
+  "Next page":["Nächste Seite","Página siguiente","下一页","次のページ","다음 페이지"],
+  "Previous item":["Vorheriger Artikel","Artículo anterior","上一项","前の項目","이전 항목"],
+  "Next item":["Nächster Artikel","Artículo siguiente","下一项","次の項目","다음 항목"],
+  "Row ":["Zeile ","Fila ","行号 ","行 ","행 "],
+  "Use 3 uppercase Latin letters for NOC or 3–4 for a club.":["Verwenden Sie 3 lateinische Großbuchstaben für das NOK oder 3 bis 4 für den Verein.","Use 3 letras latinas mayúsculas para el comité olímpico nacional o entre 3 y 4 para el club.","国家或地区奥委会代码须为 3 个大写拉丁字母，俱乐部代码为 3 至 4 个。","NOCコードは英大文字3文字、クラブコードは3～4文字で入力してください。","국가올림픽위원회 코드는 영문 대문자 3자, 클럽 코드는 3~4자로 입력하세요."],
+  "Use Red, Blue or Pair.":["Geben Sie Rot, Blau oder Paar ein.","Escriba Rojo, Azul o Par.","请输入红色、蓝色或一对。","赤、青、ペアのいずれかを入力してください。","빨강, 파랑 또는 한 쌍을 입력하세요."],
+  "Check the height range and reconcile any conflicting size entries.":["Prüfen Sie den Bereich für die Körpergröße und gleichen Sie abweichende Größenangaben ab.","Revise el intervalo de estatura y corrija las discrepancias entre las tallas.","请检查身高范围，并核对尺码栏与身高栏中的数值。","身長の範囲を確認し、サイズ欄と身長欄の食い違いを修正してください。","신장 범위와 사이즈에 포함된 신장이 일치하는지 확인하세요."],
+  "Use Front, Back or Both.":["Geben Sie Vorderseite, Rückseite oder Beide ein.","Escriba Anverso, Reverso o Ambas.","请输入正面、背面或双面。","前面、背面、両面のいずれかを入力してください。","앞면, 뒷면 또는 양면을 입력하세요."],
+  "Unknown color. Use #RRGGBB to see the fabric or print.":["Unbekannte Farbe. Geben Sie die Stoff- oder Druckfarbe im Format #RRGGBB ein.","Color desconocido. Use el formato #RRGGBB para ver el color de la tela o de la tinta.","无法识别颜色。请使用 #RRGGBB 格式预览面料或印刷颜色。","色を認識できません。生地や印刷の色を表示するには #RRGGBB 形式で指定してください。","색상을 인식할 수 없습니다. 원단이나 인쇄 색상을 보려면 #RRGGBB를 사용하세요."],
+  "Low simulated contrast. Check a physical sample.":["Geringer Kontrast in der Vorschau. Prüfen Sie ein echtes Muster.","El contraste de la vista previa es bajo. Compruebe una muestra física.","模拟对比度较低，请核对实物样品。","画面上のコントラストが低いため、実物のサンプルで確認してください。","화면의 대비가 낮습니다. 실제 샘플을 확인하세요."],
+  "Compare with the original. A spreadsheet may have converted this value to a date.":["Vergleichen Sie den Wert mit dem Original. Das Tabellenprogramm hat ihn möglicherweise in ein Datum umgewandelt.","Compare el valor con el original. Es posible que la hoja de cálculo lo haya convertido en una fecha.","请核对原始数据，电子表格可能将该值转换成了日期。","表計算ソフトが日付に変換した可能性があります。元のデータと照合してください。","원본과 비교하세요. 스프레드시트에서 날짜로 변환되었을 수 있습니다."],
+  "The marked letters use a different alphabet. Retype them in the correct script.":["Die markierten Buchstaben stammen aus einem anderen Alphabet. Geben Sie sie im richtigen Alphabet neu ein.","Las letras marcadas pertenecen a otro alfabeto. Vuelva a escribirlas con el alfabeto correcto.","标出的字母来自另一套字母表，请用正确的字母重新输入。","強調された文字は別の文字体系のものです。正しい文字で入力し直してください。","표시된 글자는 다른 문자 체계에 속합니다. 올바른 문자로 다시 입력하세요."],
+  "Characters / limit":["Zeichen / Limit","Caracteres / límite","字符数 / 上限","文字数 / 上限","글자 수 / 제한"],
+  "UWW § 2.4.2 allows Title Case over 8 letters.":["Bei mehr als 8 Buchstaben erlaubt UWW § 2.4.2 die Großschreibung der Anfangsbuchstaben.","El apartado 2.4.2 de la UWW permite usar mayúsculas iniciales si hay más de 8 letras.","根据 UWW 第 2.4.2 条，超过 8 个字母时可仅将各单词首字母大写。","UWW規則第2.4.2項では、8文字を超える場合は各単語の先頭のみ大文字にできます。","UWW 제2.4.2항은 8자를 넘는 경우 각 단어의 첫 글자만 대문자로 표기하는 것을 허용합니다."],
+  "NFHS and NCAA forbid 0 and 00 on the same basketball roster. Rows ":["Nach NFHS und NCAA dürfen 0 und 00 im selben Basketballteam nicht gleichzeitig vorkommen. Zeilen ","La NFHS y la NCAA prohíben usar el 0 y el 00 en un mismo equipo de baloncesto. Filas ","NFHS 和 NCAA 禁止同一篮球队同时使用 0 和 00。相关行号 ","NFHSとNCAAでは同じバスケットボールチームで0と00を併用できません。該当行 ","NFHS와 NCAA 규정상 한 농구팀 명단에 0과 00을 함께 쓸 수 없습니다. 해당 행 "],
+  "Number falls outside the selected league rulebook (NFHS digits 0–5 or FIVB 1–20).":["Die Nummer verstößt gegen die gewählte Ligaregel (NFHS nur Ziffern 0–5, FIVB Nummern 1–20).","El dorsal incumple la regla elegida (NFHS admite dígitos del 0 al 5 y FIVB números del 1 al 20).","号码不符合所选联赛规则。NFHS 每位限 0 至 5，FIVB 限 1 至 20。","選択したリーグの番号規定外です。NFHSは各桁が0～5、FIVBは1～20です。","선택한 리그의 번호 규정에 맞지 않습니다. NFHS는 숫자 0~5, FIVB는 1~20을 사용합니다."],
+  "Standard GOST dual sizes pair adjacent even numbers (44-46, 48-50, 52-54, 56-58, 60-62).":["GOST-Doppelgrößen kombinieren aufeinanderfolgende gerade Zahlen (44-46, 48-50, 52-54, 56-58, 60-62).","Las tallas dobles GOST combinan números pares consecutivos (44-46, 48-50, 52-54, 56-58, 60-62).","GOST 双号尺码由相邻偶数组成（44-46、48-50、52-54、56-58、60-62）。","GOSTのダブルサイズは隣り合う偶数の組み合わせです（44-46、48-50、52-54、56-58、60-62）。","GOST의 복합 사이즈는 인접한 짝수로 구성됩니다(44-46, 48-50, 52-54, 56-58, 60-62)."],
+  "Same number in rows ":["Gleiche Nummer in den Zeilen ","Mismo dorsal en las filas ","号码相同的行 ","同じ番号の行 ","번호가 같은 행 "],
+  "Matching rows ":["Identische Zeilen ","Filas idénticas ","内容相同的行 ","内容が一致する行 ","일치하는 행 "],
+  "Enter a size such as XS, M, 2XL or 140.":["Geben Sie eine Größe wie XS, M, 2XL oder 140 ein.","Introduzca una talla como XS, M, 2XL o 140.","请输入 XS、M、2XL 或 140 等尺码。","XS、M、2XL、140などのサイズを入力してください。","XS, M, 2XL 또는 140과 같은 사이즈를 입력하세요."],
+  "Enter a whole number from 1 to 999999.":["Geben Sie eine ganze Zahl von 1 bis 999999 ein.","Introduzca un número entero entre 1 y 999999.","请输入 1 到 999999 之间的整数。","1～999999の整数を入力してください。","1부터 999999까지의 정수를 입력하세요."],
+  "Confirm the number with the client before adding a zero.":["Klären Sie die Nummer mit dem Kunden, bevor Sie eine Null ergänzen.","Confirme el dorsal con el cliente antes de añadir un cero.","补上前导零之前，请先向客户确认号码。","先頭に0を追加する前に、お客様に番号を確認してください。","앞에 0을 추가하기 전에 고객에게 번호를 확인하세요."],
+  "Use digits for a jersey number.":["Verwenden Sie für die Trikotnummer nur Ziffern.","Use solo dígitos para el dorsal.","球衣号码请使用数字。","背番号は数字で入力してください。","등번호는 숫자로 입력하세요."],
+  "Extra spaces, line breaks or invisible characters.":["Zusätzliche Leerzeichen, Zeilenumbrüche oder unsichtbare Zeichen.","Hay espacios de más, saltos de línea o caracteres invisibles.","存在多余空格、换行符或不可见字符。","余分な空白、改行、または不可視文字があります。","불필요한 공백, 줄바꿈 또는 보이지 않는 문자가 있습니다."],
+  "Different capitalization in this column.":["Uneinheitliche Groß- und Kleinschreibung in dieser Spalte.","El uso de mayúsculas y minúsculas varía en esta columna.","此处的大小写与该列其他内容不一致。","この列の他の項目と大文字・小文字の使い方が異なります。","이 열의 다른 항목과 대소문자 표기가 다릅니다."],
+  "Fill in the empty field.":["Füllen Sie das leere Feld aus.","Complete el campo vacío.","请填写空白项。","空欄に入力してください。","빈칸을 채우세요."],
+  "Apply ":["Übernehmen → ","Aplicar → ","应用 ","適用 ","적용 "],
+  "Different kits · allow number":["Andere Trikots · Nummer zulassen","Equipaciones distintas · Permitir dorsal","不同套装，允许使用相同号码","別のユニフォームのため同じ番号を許可","다른 유니폼이므로 같은 번호 허용"],
+  "Edit":["Bearbeiten","Editar","编辑","編集","수정"],
+  "No issues found in this row.":["In dieser Zeile wurden keine Probleme gefunden.","No se han detectado problemas en esta fila.","此行未发现问题。","この行に問題はありません。","이 행에는 문제가 없습니다."],
+  "Delete row":["Zeile löschen","Eliminar fila","删除行","行を削除","행 삭제"],
+  "Edit row":["Zeile bearbeiten","Editar fila","编辑行","行を編集","행 수정"],
+  "Keep at least one row.":["Mindestens eine Zeile muss erhalten bleiben.","Debe quedar al menos una fila.","请至少保留一行。","少なくとも1行は残してください。","최소 한 행을 남겨 두세요."],
+  "Edit row ":["Zeile bearbeiten · ","Editar fila ","编辑行 ","行の編集 ","행 수정 "],
+  "Save changes":["Änderungen speichern","Guardar cambios","保存更改","変更を保存","변경 사항 저장"],
+  "Order & check rules":["Auftrag und Prüfregeln","Pedido y reglas de revisión","订单与检查规则","注文とチェック条件","주문 및 검사 규칙"],
+  "Order name":["Auftragsname","Nombre del pedido","订单名称","注文名","주문명"],
+  "4XS–XS · characters":["4XS–XS · Zeichen","4XS–XS · caracteres","4XS–XS 字符数","4XS～XSの文字数","4XS–XS · 글자 수"],
+  "Adult · characters":["Erwachsene · Zeichen","Adultos · caracteres","成人款字符数","大人用の文字数","성인용 · 글자 수"],
+  "Engraving · per line":["Gravur · pro Zeile","Grabado · por línea","每行雕刻字符数","刻印の1行あたりの文字数","각인 · 한 줄당"],
+  "Invoice qty · optional":["Rechnungsmenge · optional","Cantidad facturada · opcional","发票数量（可选）","請求数量（任意）","청구 수량 · 선택 사항"],
+  "Limits flag long text. Check actual print width with your production font.":["Die Grenzwerte markieren lange Texte. Prüfen Sie die tatsächliche Druckbreite mit der vorgesehenen Schriftart.","Los límites señalan los textos largos. Compruebe el ancho real de impresión con la tipografía que usará en producción.","超过字符上限时会提示。实际印刷宽度请使用生产字体核对。","上限を超える文字列を検出します。実際の印刷幅は本番のフォントで確認してください。","글자 수가 제한을 넘으면 표시됩니다. 실제 인쇄 너비는 제작용 글꼴로 확인하세요."],
+  "League number rules":["Nummernregeln der Liga","Reglas de numeración de la liga","联赛号码规则","リーグの番号規定","리그 번호 규정"],
+  "Open (any digits)":["Frei (alle Ziffern)","Libre (cualquier dígito)","不限（仅数字）","制限なし（数字のみ）","제한 없음(모든 숫자)"],
+  "NFHS Basketball (digits 0–5, no 0+00)":["NFHS Basketball (Ziffern 0–5, 0 und 00 nicht zusammen)","Baloncesto NFHS (dígitos 0–5, sin combinar 0 y 00)","NFHS 篮球（每位 0 至 5，0 和 00 不可并用）","NFHSバスケットボール（各桁0～5、0と00の併用不可）","NFHS 농구(각 자릿수 0~5, 0과 00 동시 사용 불가)"],
+  "FIVB Volleyball (1–20)":["FIVB Volleyball (1–20)","Voleibol FIVB (1–20)","FIVB 排球（1 至 20）","FIVBバレーボール（1～20）","FIVB 배구(1~20)"],
+  "Print side for all rows":["Druckseite für alle Zeilen","Cara de impresión para todas las filas","所有行的印刷面","全行の印刷面","모든 행의 인쇄 면"],
+  "Keep current settings":["Aktuelle Einstellungen behalten","Mantener los ajustes actuales","保留当前设置","現在の設定を保持","현재 설정 유지"],
+  "Both":["Beide","Ambas","双面","両面","양면"],
+  "Recheck allowed numbers":["Zugelassene Nummern erneut prüfen","Volver a revisar los dorsales permitidos","重新检查已允许的号码","許可した番号を再確認","허용한 번호 다시 검사"],
+  "Save rules":["Regeln speichern","Guardar reglas","保存规则","条件を保存","규칙 저장"],
+  "Column limit":["Spaltenlimit","Límite de columnas","已达到列数上限","列数の上限に達しました","열 개수 제한에 도달했습니다"],
+  "Trim whitespace and remove hidden line breaks in mapped cells. Case changes apply to names, departments and engraving lines only. Review the result before printing.":["Entfernen Sie überflüssige Leerzeichen und versteckte Zeilenumbrüche aus zugeordneten Zellen. Die Groß- und Kleinschreibung ändert sich nur bei Namen, Abteilungen und Gravurzeilen. Prüfen Sie das Ergebnis vor dem Druck.","Elimine los espacios sobrantes y los saltos de línea ocultos de las celdas asignadas. Los cambios de mayúsculas solo afectan a nombres, departamentos y líneas de grabado. Revise el resultado antes de imprimir.","清除已匹配单元格中的多余空格和隐藏换行符。大小写调整仅用于姓名、部门和雕刻文字。请在印刷前核对结果。","割り当てたセルの余分な空白や隠れた改行を削除します。大文字・小文字の変更は氏名、部署、刻印の行にのみ適用されます。印刷前に結果を確認してください。","지정한 셀의 불필요한 공백과 숨은 줄바꿈을 제거합니다. 대소문자 변경은 이름, 부서, 각인 문구에만 적용됩니다. 인쇄 전에 결과를 확인하세요."],
+  "Trim spaces only":["Nur Leerzeichen bereinigen","Solo quitar espacios sobrantes","仅整理空格","空白のみを整理","공백만 정리"],
+  "UPPERCASE":["GROSSBUCHSTABEN","MAYÚSCULAS","全部大写","すべて大文字","모두 대문자로"],
+  "Title Case":["Wortanfänge groß","Iniciales en mayúscula","单词首字母大写","単語の先頭を大文字に","단어 첫 글자만 대문자로"],
+  "First row contains headers":["Erste Zeile enthält Spaltenüberschriften","La primera fila contiene encabezados","首行是表头","1行目を見出しにする","첫 행에 열 제목이 있음"],
+  "Ignored columns stay out of client links and approval sheets. With no quantity column, each row counts as one.":["Ignorierte Spalten erscheinen weder im Kundenlink noch im Freigabebogen. Ohne Mengenspalte zählt jede Zeile einmal.","Las columnas ignoradas se excluyen del enlace para el cliente y de la hoja de aprobación. Sin columna de cantidad, cada fila cuenta como una unidad.","忽略的列不会出现在客户链接或确认单中。未匹配数量列时，每行按一件计算。","除外した列は確認リンクと承認用紙に含まれません。数量列がない場合は1行につき1点として集計します。","제외한 열은 고객용 링크와 승인서에 표시되지 않습니다. 수량 열을 지정하지 않으면 한 행을 한 개로 계산합니다."],
+  "Check roster":["Liste prüfen","Revisar lista","检查名单","名簿をチェック","명단 검사"],
+  "No items below the header.":["Unter der Kopfzeile stehen keine Daten.","No hay datos debajo de los encabezados.","表头下方没有数据。","見出しの下にデータがありません。","열 제목 아래에 항목이 없습니다."],
+  "Limit: 5,000 rows.":["Maximal 5.000 Zeilen.","Máximo de 5000 filas.","最多 5,000 行。","上限は5,000行です。","최대 5,000행입니다."],
+  "Assign each role only once.":["Weisen Sie jedes Feld nur einmal zu.","Asigne cada campo una sola vez.","同一字段只能匹配一列。","各項目は1列にのみ割り当ててください。","각 항목은 한 열에만 지정하세요."],
+  "Required columns: ":["Pflichtspalten ","Columnas obligatorias ","必填列 ","必須の列 ","필수 열 "],
+  "Unbalanced or misplaced quotes. Check the source file.":["Anführungszeichen fehlen oder stehen an der falschen Stelle. Prüfen Sie die Quelldatei.","Hay comillas sin cerrar o mal colocadas. Revise el archivo original.","引号不成对或位置有误，请检查源文件。","引用符の対応または位置が正しくありません。元のファイルを確認してください。","따옴표의 개수나 위치가 잘못되었습니다. 원본 파일을 확인하세요."],
+  "Limit: 5 MB, 5,000 items and 50 columns.":["Maximal 5 MB, 5.000 Artikel und 50 Spalten.","Máximo de 5 MB, 5000 artículos y 50 columnas.","上限为 5 MB、5,000 条记录、50 列。","上限は5 MB、5,000件、50列です。","최대 5MB, 5,000개 항목, 50열입니다."],
+  "No data found.":["Keine Daten gefunden.","No se han encontrado datos.","没有找到数据。","データがありません。","데이터가 없습니다."],
+  "Cannot read this table.":["Diese Tabelle kann nicht gelesen werden.","No se puede leer esta tabla.","无法读取此表。","表を読み取れません。","표를 읽을 수 없습니다."],
+  "Import":["Importieren","Importar","导入","インポート","가져오기"],
+  "Choose a CSV or TSV up to 5 MB.":["Wählen Sie eine CSV- oder TSV-Datei bis 5 MB.","Elija un archivo CSV o TSV de hasta 5 MB.","请选择不超过 5 MB 的 CSV 或 TSV 文件。","5 MB以下のCSVまたはTSVファイルを選んでください。","5MB 이하의 CSV 또는 TSV 파일을 선택하세요."],
+  "Could not open the file.":["Die Datei konnte nicht geöffnet werden.","No se pudo abrir el archivo.","无法打开文件。","ファイルを開けませんでした。","파일을 열 수 없습니다."],
+  "Paste data":["Daten einfügen","Pegar datos","粘贴数据","データを貼り付け","데이터 붙여넣기"],
+  "Copy a range from Excel or Google Sheets, including the headers if available.":["Kopieren Sie einen Bereich aus Excel oder Google Sheets, möglichst mit Spaltenüberschriften.","Copie un rango de Excel o Google Sheets con los encabezados, si los hay.","从 Excel 或 Google 表格复制单元格区域。如有表头，请一并复制。","ExcelまたはGoogle スプレッドシートから、見出しがあれば見出しも含めて範囲をコピーしてください。","Excel 또는 Google 스프레드시트에서 셀 범위를 복사하세요. 열 제목이 있으면 함께 복사하세요."],
+  "Import number fields as text in Excel to keep leading zeros.":["Importieren Sie Nummern in Excel als Text, damit führende Nullen erhalten bleiben.","Importe los dorsales como texto en Excel para conservar los ceros iniciales.","为保留前导零，请在 Excel 中将号码列按文本导入。","先頭の0を残すには、Excelで番号列を文字列として取り込んでください。","앞자리 0을 유지하려면 Excel에서 번호 열을 텍스트로 가져오세요."],
+  "Text proofs only. Confirm garment colors, type and placement against the final artwork.":["Die Vorschau dient zur Textkontrolle. Prüfen Sie Farben, Schrift und Position anhand der endgültigen Druckvorlage.","La prueba sirve para revisar el texto. Confirme los colores, la tipografía y la posición en el diseño final.","校样仅用于核对文字。服装颜色、字体和位置请以最终设计稿为准。","文字確認用の見本です。生地の色、書体、配置は最終デザインで確認してください。","문구 확인용 시안입니다. 제품 색상, 서체 및 위치는 최종 도안과 대조하세요."],
+  "Previous":["Zurück","Anterior","上一页","前へ","이전"],
+  "Next":["Weiter","Siguiente","下一页","次へ","다음"],
+  "Done":["Fertig","Listo","完成","完了","완료"],
+  "Client sign-off":["Druckfreigabe","Aprobación del cliente","客户确认单","お客様承認シート","고객 승인서"],
+  "Check every inscription, size and quantity. Images are schematic.":["Prüfen Sie alle Aufschriften, Größen und Mengen. Die Abbildungen sind schematisch.","Revise cada texto, talla y cantidad. Las ilustraciones son orientativas.","请逐一核对文字、尺码和数量。图片仅供参考。","すべての文字、サイズ、数量を確認してください。図は参考用です。","모든 문구, 사이즈 및 수량을 확인하세요. 이미지는 참고용입니다."],
+  "Approved for production":["Zur Produktion freigegeben","Aprobado para producción","同意生产","製作を承認します","제작 승인"],
+  "Client name":["Kundenname","Nombre del cliente","客户姓名","お客様名","고객명"],
+  "Signature":["Unterschrift","Firma","签名","署名","서명"],
+  "Date":["Datum","Fecha","日期","日付","날짜"],
+  "Anyone with this link can read the roster. Share it only with the intended reviewer.":["Alle Personen mit diesem Link können die Liste lesen. Teilen Sie ihn nur mit der zuständigen Person.","Cualquiera que tenga este enlace podrá leer la lista. Compártalo solo con la persona autorizada para revisarla.","任何持有链接的人都能查看名单。请只分享给指定审核人。","リンクを知っている人は誰でも名簿を閲覧できます。指定の確認担当者にのみ共有してください。","링크를 가진 사람은 누구나 명단을 볼 수 있습니다. 지정된 검토자에게만 공유하세요."],
+  "Client proof link":["Freigabelink für den Kunden","Enlace de revisión para el cliente","客户校样链接","お客様用の校正リンク","고객용 시안 링크"],
+  "The public link works after deployment. Preview this copy locally below.":["Der öffentliche Link funktioniert nach der Veröffentlichung. Unten können Sie diese Kopie lokal öffnen.","El enlace público funcionará al publicar el sitio. Puede abrir una vista previa local más abajo.","网站发布后，公开链接即可使用。可在下方预览本地副本。","公開リンクはサイトの公開後に利用できます。下のボタンでローカル版を確認できます。","공개 링크는 사이트 배포 후 사용할 수 있습니다. 아래에서 로컬 사본을 미리 보세요."],
+  "Preview":["Vorschau","Vista previa","预览","プレビュー","미리보기"],
+  "Copy link":["Link kopieren","Copiar enlace","复制链接","リンクをコピー","링크 복사"],
+  "Proof link copied":["Freigabelink kopiert","Enlace de revisión copiado","已复制校样链接","校正リンクをコピーしました","시안 링크를 복사했습니다"],
+  "Check quantities first":["Zuerst Mengen prüfen","Revise primero las cantidades","请先核对数量","先に数量を確認してください","수량을 먼저 확인하세요"],
+  "Check quantities, stock fields and invoice total before review.":["Prüfen Sie vor der Freigabe die Mengen, die Angaben zu den Rohlingen und die Rechnungssumme in Stück.","Antes de solicitar la aprobación, revise las cantidades, los datos de las piezas base y el total de unidades facturadas.","提交审核前，请核对数量、坯件信息和发票总数量。","確認に進む前に数量、無地製品の項目、請求書の合計数量を確認してください。","검토 전에 수량, 무지 제품 정보 및 청구 수량 합계를 확인하세요."],
+  "Back to roster":["Zurück zur Liste","Volver a la lista","返回名单","名簿に戻る","명단으로 돌아가기"],
+  "Correct corner and print side first.":["Prüfen Sie zuerst die Ecke und die Druckseite.","Corrija primero la esquina y la cara de impresión.","请先修正角位和印刷面。","先にコーナーと印刷面を修正してください。","코너와 인쇄 면을 먼저 수정하세요."],
+  "Review flagged rows":["Markierte Zeilen prüfen","Revisar filas marcadas","核对标记行","指摘のある行を確認","표시된 행 확인"],
+  "The proof will include the current text exactly as shown. Resolve issues first, or continue if these values are intentional.":["Die Vorschau übernimmt den Text genau wie angezeigt. Beheben Sie die Probleme oder fahren Sie fort, wenn die Werte beabsichtigt sind.","La prueba incluirá el texto tal como aparece. Corrija los problemas o continúe si los valores son intencionados.","校样将按当前显示的文字生成。请先修正问题，若内容无误可继续。","校正には現在表示されている文字がそのまま使われます。指摘を修正するか、意図した内容であれば続行してください。","현재 표시된 문구가 그대로 시안에 포함됩니다. 오류를 수정하거나 의도한 값이면 계속 진행하세요."],
+  "Copy proof link":["Freigabelink kopieren","Copiar enlace de revisión","复制校样链接","校正リンクをコピー","시안 링크 복사"],
+  "Print / PDF":["Druck / PDF","Imprimir / PDF","打印 / PDF","印刷 / PDF","인쇄 / PDF"],
+  "Use an approval sheet":["Freigabebogen verwenden","Usar la hoja de aprobación","使用确认单","承認シートを使用","승인서 사용"],
+  "This order exceeds 50 rows or the safe link length. Choose Save as PDF in the print dialog.":["Dieser Auftrag hat mehr als 50 Zeilen oder der Link ist zu lang. Wählen Sie im Druckdialog „Als PDF speichern“.","El pedido supera las 50 filas o el enlace es demasiado largo. Elija «Guardar como PDF» en el cuadro de impresión.","订单超过 50 行或链接过长。请在打印窗口选择“另存为 PDF”。","注文が50行を超えているか、リンクが長すぎます。印刷画面で「PDFに保存」を選択してください。","주문이 50행을 넘거나 링크가 너무 깁니다. 인쇄 창에서 PDF로 저장을 선택하세요."],
+  "Cannot prepare proof":["Vorschau nicht verfügbar","No se pudo preparar la prueba","无法生成校样","校正を準備できません","시안을 준비할 수 없습니다"],
+  "Use the local files or an HTTPS page in a recent browser.":["Öffnen Sie die lokalen Dateien oder die HTTPS-Seite in einem aktuellen Browser.","Abra los archivos locales o una página HTTPS en un navegador actualizado.","请使用新版浏览器打开本地文件或 HTTPS 页面。","新しいブラウザーでローカルファイルまたはHTTPSページを開いてください。","최신 브라우저에서 로컬 파일 또는 HTTPS 페이지를 여세요."],
+  "Row limit reached.":["Zeilenlimit erreicht.","Se ha alcanzado el límite de filas.","已达到行数上限。","行数の上限に達しました。","행 개수 제한에 도달했습니다."],
+  "Changes requested. Do not print.":["Änderungen gewünscht. Bitte nicht drucken.","Se solicitan cambios. No imprimir.","需要修改，请勿印刷。","修正が必要です。印刷しないでください。","수정이 필요합니다. 인쇄하지 마세요."],
+  "Approved for production.":["Zur Produktion freigegeben.","Aprobado para producción.","已确认，可以生产。","製作を承認します。","제작을 승인합니다."],
+  "Order: ":["Auftrag · ","Pedido · ","订单 ","注文名 ","주문명 "],
+  "Revision: ":["Version · ","Versión · ","版本码 ","版の確認コード ","버전 코드 "],
+  "Checked":["Geprüft","Revisado","已核对","確認済み","확인함"],
+  "Cancel edit":["Änderung zurücknehmen","Cancelar cambio","取消修改","修正依頼を取り消す","수정 취소"],
+  "Needs edit":["Änderung anfordern","Pedir cambio","要求修改","修正を依頼","수정 요청"],
+  "Correction":["Korrektur","Corrección","修改内容","修正内容","수정 내용"],
+  "What should change?":["Was soll geändert werden?","¿Qué hay que cambiar?","需要修改什么？","どこを修正しますか？","무엇을 수정해야 하나요?"],
+  "reviewed":["geprüft","revisados","项已核对","件を確認済み","검토 완료"],
+  "Copy corrections":["Korrekturen kopieren","Copiar correcciones","复制修改意见","修正依頼をコピー","수정 요청 복사"],
+  "Copy approval":["Freigabe kopieren","Copiar aprobación","复制确认信息","承認内容をコピー","승인 내용 복사"],
+  "Client proof review":["Druckfreigabe durch den Kunden","Revisión de la prueba por el cliente","客户校样确认","お客様用の校正確認","고객 시안 확인"],
+  "This proof link is incomplete or invalid. Request a fresh link or PDF from the shop.":["Dieser Freigabelink ist unvollständig oder ungültig. Fordern Sie bei der Druckerei einen neuen Link oder eine PDF-Datei an.","El enlace está incompleto o no es válido. Pida a la imprenta otro enlace o un PDF.","链接不完整或无效。请向印刷商索取新链接或 PDF。","リンクが不完全か無効です。印刷店に新しいリンクまたはPDFを依頼してください。","링크가 불완전하거나 유효하지 않습니다. 업체에 새 링크 또는 PDF를 요청하세요."],
+  "Opening proof…":["Vorschau wird geöffnet …","Abriendo la prueba…","正在打开校样…","校正を開いています…","시안을 여는 중…"],
+  "Open the complete link from your print shop, including everything after #.":["Öffnen Sie den vollständigen Link Ihrer Druckerei einschließlich aller Zeichen nach dem #.","Abra el enlace completo de la imprenta, incluida toda la parte que sigue a #.","请打开印刷商发来的完整链接，包括 # 后的全部内容。","印刷店から届いたリンクを、# 以降も含めてすべて開いてください。","업체에서 받은 링크의 # 뒤에 있는 내용까지 모두 포함해 여세요."],
+  "Check each item or request an edit with a comment. Use the text and size labels for approval. Illustrations show approximate placement only.":["Prüfen Sie jeden Artikel oder fordern Sie eine Änderung mit Kommentar an. Maßgeblich sind die Texte und Größenangaben. Die Abbildungen zeigen nur die ungefähre Position.","Revise cada artículo o solicite un cambio con un comentario. Para aprobar, guíese por el texto y la talla indicados. Las ilustraciones solo muestran la posición aproximada.","请逐项核对，或填写意见要求修改。请以文字和尺码标注为准，图片仅示意大致位置。","各項目を確認するか、コメントで修正を依頼してください。文字とサイズは記載内容を基準にしてください。図はおおよその配置を示しています。","항목별로 확인하거나 댓글로 수정을 요청하세요. 문구와 사이즈는 표시된 값을 기준으로 확인하세요. 이미지는 대략적인 위치만 보여 줍니다."],
+  "Share":["Teilen","Compartir","分享","共有","공유"],
+  "Send the copied reply to the shop. Closing this tab clears your decisions.":["Senden Sie die kopierte Antwort an die Druckerei. Beim Schließen dieses Tabs gehen Ihre Angaben verloren.","Envíe la respuesta copiada a la imprenta. Al cerrar esta pestaña se borrarán sus decisiones.","请将复制的回复发送给印刷商。关闭此标签页会清除审核记录。","コピーした回答を印刷店に送ってください。タブを閉じると確認内容が消えます。","복사한 답변을 업체에 보내세요. 탭을 닫으면 검토 결과가 사라집니다."],
+  "Reply copied. Send it to your print shop.":["Antwort kopiert. Senden Sie sie an die Druckerei.","Respuesta copiada. Envíela a la imprenta.","已复制回复，请发送给印刷商。","回答をコピーしました。印刷店に送ってください。","답변을 복사했습니다. 인쇄 업체에 보내세요."],
+  "Less":["Weniger","Menos","收起","折りたたむ","간단히"],
+  "All fields":["Alle Felder","Todos los campos","全部字段","全項目","모든 열"],
+  "Go back":["Zurück","Volver","返回","戻る","뒤로"],
+  "Checked with ProofRoster":["Geprüft mit ProofRoster","Revisado con ProofRoster","已通过 ProofRoster 核对","ProofRosterで確認済み","ProofRoster로 검사함"],
+  "Language":["Sprache","Idioma","语言","言語","언어"]
+};
+const t=(en,ru)=>lang==='en'?en:lang==='ru'?ru:(localWords[en]?.[languages.indexOf(lang)-2]??en);
 const fields = {
   name:['Name','Имя'], number:['Number','Номер'], size:['Size','Размер'],
   role:['Role','Роль'], team:['Team','Команда'], qty:['Qty','Кол-во'],
@@ -60,6 +305,34 @@ Object.assign(alias,{noc:'noc|code|код|код страны|код клуба|
 alias.dept+='|бригада|служба|текст на спине';
 alias.name+='|нагрудный шеврон';
 alias.size+='|размер рост|размер и рост';
+// Import the localized column names emitted by exportCSV, plus common aliases.
+const headerKey=v=>trim(String(v).normalize('NFKC').toLowerCase().replace(/[.,_()/-]/g,' '));
+const extraHeaders={
+ name:'spieler|spielername|nachname|vorname nachname|vollständiger name|mitarbeiter|rückenname|nombre completo|nombres|apellido|apellidos|nombre y apellidos|jugador|jugadora|deportista|nombre del jugador|nombre en la espalda|empleado|성명|선수명|선수 이름|성|직원명|등판 이름|名前|選手名|姓|フルネーム|お名前|球员姓名|队员|球员|名字|姓名全称|姓氏|员工姓名|姓名拼音',
+ number:'rückennummer|rueckennummer|trikotnummer|spieler nr|spielernummer|nr|trikot nr|número|numero|número de camiseta|numero de camiseta|número de jugador|número de dorsal|nº|nro|등번호|선수 번호|유니폼 번호|番号|ゼッケン|選手番号|背号|球衣号码|球员号码|球号|编号',
+ size:'groesse|grosse|konfektionsgröße|kleidergröße|trikotgröße|tamaño|tamano|talle|talla de camiseta|크기|치수|옷 사이즈|服のサイズ|号数|尺寸|服装尺码|码数|号型',
+ role:'position|funktion|aufgabe|posición|posicion|rol|cargo|funcion|포지션|직책|ポジション|役職|位置|职务',
+ team:'mannschaft|verein|gruppe|club|equipo|grupo|plantilla|팀명|소속팀|구단|チーム名|所属チーム|クラブ|球队|队名|团队|组别|球队名称',
+ qty:'anzahl|stück|stueck|stückzahl|stk|anz|cant|uds|unidades|piezas|개수|매수|총수량|枚数|個数|点数|件数|个数|数目',
+ dept:'bereich|bereichsname|rückentext|abteilung|sección|seccion|área|texto de espalda|texto en la espalda|부서명|소속|뒷면 문구|所属|部門|背面の文字|单位|科室|背面文字',
+ fit:'passform|geschlecht|modell|ajuste|modelo|sexo|género|성별|스타일|性別|タイプ|性别|款式',
+ color:'stofffarbe|textilfarbe|farbe des stoffes|color de tela|color de la tela|color de prenda|색|원단 색상|色|色名|生地色|面料颜色|色彩',
+ noc:'ländercode|land|nok|länderkennung|codigo|código de país|codigo de pais|país|pais|con|국가 코드|국가코드|국가|国コード|国名コード|国|国家代码|国家|地区代码',
+ corner:'eckfarbe|mattenecke|ecke set|color de esquina|esquina de lucha|세트|코너 색상|セット|コーナー色|角落|角区|套装',
+ height:'körpergröße cm|groesse cm|koerpergroesse|körpergröße in cm|altura|altura cm|estatura cm|키|키 cm|신장 cm|身長 cm|身高 cm|身高 厘米',
+ weight:'gewicht|gewicht in kg|peso|peso en kg|체중|몸무게|체중 kg|体重|体重 kg|体重 公斤',
+ badge:'brust|brusttext|brustlogo|pecho|escudo|texto frontal|texto del pecho|emblema|가슴|가슴 로고|胸|胸マーク|胸前|胸标|徽章',
+ ink:'farbe des drucks|aufdruckfarbe|color de tinta|color de impresión|color de impresion|인쇄 색상|잉크|印刷色|インク|印刷颜色|油墨色',
+ side:'seite|druckposition|seite des drucks|lado|lado de impresión|cara de impresion|cara|인쇄면|인쇄 위치|プリント面|印刷位置|印刷侧',
+ line1:'gravur|gravur 1|zeile1|gravurzeile 1|text 1|línea1|linea1|linea 1|grabado|grabado 1|texto 1|줄 1|첫째 줄|각인 1|각인|行1|刻印1|刻印|雕刻|第一行|文字1',
+ line2:'gravur 2|zeile2|gravurzeile 2|text 2|línea2|linea2|linea 2|grabado 2|texto 2|줄 2|둘째 줄|각인 2|行2|刻印2|第二行|文字2',
+ line3:'gravur 3|zeile3|gravurzeile 3|text 3|línea3|linea3|linea 3|grabado 3|texto 3|줄 3|셋째 줄|각인 3|行3|刻印3|第三行|文字3'
+};
+const headerRoles=new Map();
+for(const k of Object.keys(alias)){
+  const choices=[...alias[k].split('|'),...localWords[fields[k][0]],...(extraHeaders[k]||'').split('|')];
+  for(const value of choices)if(value)headerRoles.set(headerKey(value),k);
+}
 const sizeText=v=>sizeCode(v).replace(/[‐‑‒–—−]/g,'-').replace(/\s*([/-])\s*/g,'$1');
 function dimensions(r) {
   const s=sizeText(r.size), h=sizeText(r.height).replace('/','-');
@@ -72,13 +345,13 @@ function dimensions(r) {
 }
 function corner(v) {
  const c=caps(v).replace(/\s/g,'');
- if(['RB','R+B','ПАРА','КОМПЛЕКТ','ОБА','PAIR','SET','RED+BLUE','RED+BLUESET','К+С','КРАСНЫЙ+СИНИЙ','КРАСНЫЙ/СИНИЙ'].includes(c))return 'RB';
- if(['R','К','RED','КРАСНЫЙ','КРАСНЫЙУГОЛ'].includes(c))return 'R';
- return ['B','С','BLUE','СИНИЙ','СИНИЙУГОЛ'].includes(c)?'B':'';
+ if(['PAAR','ROT+BLAU','ROT/BLAU','PAR','ROJO+AZUL','ROJO/AZUL','한쌍','세트','빨강+파랑','빨강/파랑','ペア','セット','赤青','赤+青','赤/青','一对','一套','红蓝','红+蓝','红/蓝','RB','R+B','ПАРА','КОМПЛЕКТ','ОБА','PAIR','SET','RED+BLUE','RED+BLUESET','К+С','КРАСНЫЙ+СИНИЙ','КРАСНЫЙ/СИНИЙ'].includes(c))return 'RB';
+ if(['ROT','ROJO','ROJA','빨강','빨간색','홍','홍코너','赤','赤色','赤コーナー','红','红色','红角','R','К','RED','КРАСНЫЙ','КРАСНЫЙУГОЛ'].includes(c))return 'R';
+ return ['BLAU','AZUL','파랑','파란색','청','청코너','青','青色','青コーナー','蓝','蓝色','蓝角','B','С','BLUE','СИНИЙ','СИНИЙУГОЛ'].includes(c)?'B':'';
 }
 function faces(v) {
  const c=caps(v);
- return !c||['BOTH','FB','ОБЕ','ОБЕ СТОРОНЫ'].includes(c)?'FB':['ГРУДЬ','F','FRONT'].includes(c)?'F':['СПИНА','B','BACK'].includes(c)?'B':'';
+ return !c||['BEIDE','BEIDSEITIG','BEIDE SEITEN','AMBAS','AMBOS','AMBAS CARAS','DOBLE CARA','양면','両面','双面','BOTH','FB','ОБЕ','ОБЕ СТОРОНЫ'].includes(c)?'FB':['VORDERSEITE','VORNE','BRUST','ANVERSO','DELANTE','FRENTE','FRONTAL','PECHO','앞면','앞','前面','表面','正面','前','ГРУДЬ','F','FRONT'].includes(c)?'F':['RÜCKSEITE','RUECKSEITE','HINTEN','RÜCKEN','REVERSO','DETRÁS','ATRÁS','ESPALDA','TRASERA','뒷면','뒤','背面','裏面','反面','后面','СПИНА','B','BACK'].includes(c)?'B':'';
 }
 const palette={
   BLUE:'#2454cb','СИНИЙ':'#2454cb','СИНЯЯ':'#2454cb',NAVY:'#1a3059','ИНДИГО':'#273a94','ТЁМНО-СИНИЙ':'#1a3059',
@@ -86,6 +359,18 @@ const palette={
   'МЯТА':'#54d6bd','ГРАФИТ':'#374256',GRAPHITE:'#374256','ЗЕЛЁНЫЙ':'#097561',GREEN:'#097561',
   'ЛАЙМ':'#cdf445',LIME:'#cdf445','ЗОЛОТО':'#f2ce70',GOLD:'#f2ce70','КРАСНЫЙ':'#d62945',RED:'#d62945',MINT:'#54d6bd'
 };
+const localColors={
+ BLUE:'BLAU|AZUL|파랑|파란색|청색|青|青色|ブルー|蓝|蓝色',
+ RED:'ROT|ROJO|ROJA|빨강|빨간색|적색|赤|赤色|レッド|红|红色',
+ NAVY:'DUNKELBLAU|MARINEBLAU|AZUL MARINO|남색|네이비|紺|紺色|ネイビー|藏蓝|藏青|深蓝色',
+ BLACK:'SCHWARZ|NEGRO|NEGRA|검정|검은색|검정색|블랙|黒|黒色|ブラック|黑|黑色',
+ WHITE:'WEISS|BLANCO|BLANCA|흰색|하양|화이트|白|白色|ホワイト',
+ GRAPHITE:'GRAFIT|GRAFITGRAU|GRAFITO|흑연색|그래파이트|グラファイト|石墨色|石墨灰',
+ GREEN:'GRÜN|GRUEN|VERDE|초록|초록색|녹색|緑|緑色|グリーン|绿|绿色',
+ LIME:'LIMETTE|LIMETTENGRÜN|LIMA|VERDE LIMA|라임|ライム|青柠色|青柠绿', MINT:'MINTGRÜN|MENTA|VERDE MENTA|민트|ミント|薄荷色|薄荷绿'
+};
+for(const [key,values] of Object.entries(localColors))for(const value of values.split('|'))palette[value]=palette[key];
+for(const value of ['ORO','DORADO','DORADA','GOLDFARBEN','금색','金色','ゴールド'])palette[value]=palette['ЗОЛОТО'];
 const pigment=v=>{const s=caps(v);return /^#[\dA-F]{6}$/.test(s)?s:Object.hasOwn(palette,s)?palette[s]:'';};
 const lightness=h=>[1,3,5].reduce((l,n,i)=>{const x=parseInt(h.slice(n,n+2),16)/255;return l+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);},0);
 const cloth=(mode,r,angle)=>mode==='wrestle'?(angle==='R'?'#ce203d':'#1856d9'):pigment(r.color)||(r.color?'#748296':({tee:'#2454cb',polo:'#116c63',tank:'#204bb4',vest:'#d9f62f',jacket:'#294067',hockey:'#173c7a'})[mode]);
@@ -142,8 +427,7 @@ function decode2(w) {
 function mapHeaders(headers) {
   const seen = new Set();
   return headers.map(h => {
-    const s = trim(h.toLowerCase().replace(/[.,_/-]/g,' '));
-    const k = Object.keys(alias).find(k => alias[k].split('|').includes(s));
+    const k = headerRoles.get(headerKey(h));
     if (!k || seen.has(k)) return 'skip';
     seen.add(k);
     return k;
@@ -227,7 +511,7 @@ function marked(s, indexes) {
 const datePattern=/^(?:\d{1,2}[./-]\d{1,2}(?:[./-]\d{2,4})?|\d{4}-\d{1,2}-\d{1,2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|янв|фев|мар|апр|ма[йя]|ию[нл]|авг|сен|окт|ноя|дек)\p{L}*\.?[- .]\d{1,4}|\d{1,2}[- .](?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|янв|фев|мар|апр|ма[йя]|ию[нл]|авг|сен|окт|ноя|дек)\p{L}*\.?(?: \d{2,4})?)$/iu;
 const sizes=['4XS','3XS','2XS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL','OS'];
 function sizeCode(v) {
-  return caps(v).replace(/[ХЛМС]/g,c=>({'Х':'X','Л':'L','М':'M','С':'S'}[c]))
+  return caps(v).normalize('NFKC').replace(/^(EINHEITSGRÖSSE|EINHEITSGROESSE|TALLA ÚNICA|TALLA UNICA|프리|프리사이즈|フリー|フリーサイズ|均码)$/,'OS').replace(/[ХЛМС]/g,c=>({'Х':'X','Л':'L','М':'M','С':'S'}[c]))
     .replace(/^X{2,8}([LS])$/,(_,a)=> (_.length-1)+'X'+a).replace(/^ONE SIZE$/,'OS');
 }
 const smallSize = v => /^(?:[234]?XS|Y\S+)$/.test(v) || /^\d{2,3}$/.test(v) && +v>=80 && +v<=152;
@@ -504,6 +788,7 @@ async function transform(bytes,unpack) {
   return result;
 }
 async function makeLink(m,lang='en') {
+  lang=localeCode(lang)||'en';
   if(m[3].length>50) throw Error('pdf');
   checkModel(m);
   const modern=needsV2(m);
@@ -528,7 +813,7 @@ async function readLink(fragment) {
   const model=modern?decode2(wire):wire;
   if(needsV2(checkModel(model))!==modern)throw Error('invalid');
   const hash=await digest(checkModel(model));
-  if(hash.slice(0,16)!==parts[1] || !['ru','en'].includes(language)) throw Error('invalid');
+  if(hash.slice(0,16)!==parts[1] || !knownLang(language)) throw Error('invalid');
   return {language,model,hash};
 }
 
@@ -570,6 +855,11 @@ const digitPaths=[
 ];
 // 300×268. Each proof uses a unique paint server and a bounded display label.
 // The original, unabridged strings appear in HTML below the illustration.
+const printWidth=(v,size,latinFactor)=>{
+ const chars=Array.from(v.normalize('NFC'));
+ const wide=chars.filter(c=>/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303f\uff01-\uff60]/u.test(c)).length;
+ return size*((chars.length-wide)*latinFactor+wide);
+};
 function art(mode,r,face='B',requested='') {
  if(!newModes.includes(mode))return classicArt(mode,r);
  const front=face==='F', red=corner(r.corner)==='R'||(corner(r.corner)==='RB'&&requested==='R');
@@ -579,7 +869,7 @@ function art(mode,r,face='B',requested='') {
  const text=(v,y,s,w,x=150,col=ink)=>{
    const a=Array.from(trim(v)), short=a.length>19?a.slice(0,18).join('')+'…':a.join('');
    if(!short||!faces(r.side).includes(face))return '';
-   return '<text x="'+x+'" y="'+y+'" fill="'+col+'" font-family="Arial,sans-serif" font-weight="900" text-anchor="middle" font-size="'+s+'" textLength="'+Math.min(w,Math.ceil(a.length*s*.67))+'" lengthAdjust="spacingAndGlyphs">'+esc(short)+'</text>';
+   return '<text x="'+x+'" y="'+y+'" fill="'+col+'" font-family="Arial,sans-serif" font-weight="900" text-anchor="middle" font-size="'+s+'" textLength="'+Math.min(w,Math.ceil(printWidth(short,s,.67)))+'" lengthAdjust="spacingAndGlyphs">'+esc(short)+'</text>';
  };
  const twin=d=>d+'<g transform="translate(300)scale(-1 1)">'+d+'</g>';
  const base='url(#'+id+')', dark='#08172f', paper='#f1f6ff';
@@ -619,7 +909,7 @@ function art(mode,r,face='B',requested='') {
    letters=front?text(r.name,102,7,33,176,paper):text(r.dept||r.role,87,14,76)+text(r.role&&r.dept?r.role:'',106,12,76);
  } else if(mode==='hockey') {
    d='M104 16Q150 28 196 16L250 37L288 134L253 150L232 104L230 238Q150 250 70 238L68 104L47 150L12 134L50 37Z';
-   const stripe=lightness(c)>.5?dark:paper, cap=/^(?:C|К|CAPTAIN|КАПИТАН)/i.test(trim(r.role))?'C':/^(?:A|А|ALT|АССИСТЕНТ)/i.test(trim(r.role))?'A':'';
+   const stripe=lightness(c)>.5?dark:paper, cap=/^(?:C|К|CAPTAIN|KAPITÄN|KAPITAEN|КАПИТАН|주장|主将|キャプテン|队长)/i.test(trim(r.role))?'C':/^(?:A|А|ALT|SUBCAPITÁN|SUBCAPITAN|SUBCAPITANA|VIZEKAPITÄN|АССИСТЕНТ|부주장|副主将|副キャプテン|アシスタントキャプテン|副队长)/i.test(trim(r.role))?'A':'';
    layers=path('M50 37L104 16Q150 28 196 16L250 37L234 62H66Z',dark,'opacity=".65"')+
      twin(path('M22 109L57 125L53 135L18 119Z',stripe)+seam('M25 102L60 118',3,stripe,.85)+seam('M66 62L68 104',1.5,paper,.5))+
      path('M70 212Q150 224 230 212L230 224Q150 236 70 224Z',stripe)+seam('M70 205Q150 217 230 205',3,stripe,.85)+
@@ -634,7 +924,7 @@ function art(mode,r,face='B',requested='') {
    if(front)layers+=seam('M150 32V245',6,dark,1)+seam('M150 32V245',1,paper,.8)+twin(path('M85 98H135V122L110 130L85 122Z',dark)+seam('M85 105H135'))+path('M165 78H216V94H165Z',paper);
    letters=front?text(r.name,89,9,46,190,dark):text(r.dept||r.role,99,17,132)+text(r.role&&r.dept?r.role:'',119,13,126);
  }
- return '<svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 268" role="img" aria-label="'+modeLabels[mode][0]+' '+(front?'front':'back')+'"><defs><linearGradient id="'+id+'"><stop stop-color="'+dark+'"/><stop offset=".27" stop-color="'+c+'"/><stop offset=".54" stop-color="'+c+'"/><stop offset=".8" stop-color="'+c+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient></defs>'+path(d,c)+path(d,base,'opacity=".44" stroke="#8192aa" stroke-width="1.5"')+layers+letters+'</svg>';
+ return '<svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 268" role="img" aria-label="'+t(...modeLabels[mode])+' '+(front?t('Front','Грудь'):t('Back','Спина'))+'"><defs><linearGradient id="'+id+'"><stop stop-color="'+dark+'"/><stop offset=".27" stop-color="'+c+'"/><stop offset=".54" stop-color="'+c+'"/><stop offset=".8" stop-color="'+c+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient></defs>'+path(d,c)+path(d,base,'opacity=".44" stroke="#8192aa" stroke-width="1.5"')+layers+letters+'</svg>';
 }
 
 function classicArt(mode,r) {
@@ -643,7 +933,7 @@ function classicArt(mode,r) {
   const label=(v,y,size,w,fill='#fff',weight=800)=>{
     const value=trim(v);
     if(!value) return '';
-    const space=Math.min(w,Array.from(value).length*size*.64);
+    const space=Math.min(w,printWidth(value,size,.64));
     return '<text x="150" y="'+y+'" text-anchor="middle" font-family="Arial, sans-serif" font-weight="'+weight+'" font-size="'+size+'" fill="'+fill+'" textLength="'+space+'" lengthAdjust="spacingAndGlyphs">'+esc(value)+'</text>';
   };
   const grad=(id,colors,vertical=false)=>'<linearGradient id="'+u+id+'" '+(vertical?'x2="0%" y2="100%"':'')+'>'+colors.map((c,i)=>'<stop offset="'+(i/(colors.length-1))+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
@@ -742,11 +1032,14 @@ function icon(k) {
 const $=sel=>document.querySelector(sel), $$=sel=>Array.from(document.querySelectorAll(sel));
 const page=document.body.dataset.page, modal=$('#modal');
 const storePref=(key,v)=>{try{if(v) localStorage.setItem('pr-'+key,v);return localStorage.getItem('pr-'+key);}catch{return null;}};
-const langParam=()=>new URLSearchParams(location.search).get('lang');
-const knownLang=x=>x==='ru'||x==='en';
-let lang=knownLang(langParam())?langParam():storePref('lang')==='ru'?'ru':'en';
+const staticLang=localeCode(document.documentElement.dataset.staticLang);
+const rootPrefix=document.documentElement.dataset.root||(page==='app'||page==='gallery'?'./':'../');
+const htmlLangCode=c=>c==='zh'?'zh-Hans':c;
+const studioRelHref=c=>c==='en'?rootPrefix+'index.html':rootPrefix+c+'/index.html';
+const langParam=()=>localeCode(new URLSearchParams(location.search).get('lang'));
+lang=staticLang||langParam()||localeCode(storePref('lang'))||'en';
 let dark=storePref('theme')!=='light',toastTimer;
-const t=(en,ru)=>lang==='ru'?ru:en;
+
 const field=k=>t(...fields[k]);
 const modeName=k=>t(...modeLabels[k]);
 const units=q=>q+t(' pcs',' шт.');
@@ -758,7 +1051,7 @@ function toast(v) {
   $('#toast').textContent=v; $('#toast').hidden=false;
   toastTimer=setTimeout(()=>$('#toast').hidden=true,3900);
 }
-modal.addEventListener('close',()=>{
+modal?.addEventListener('close',()=>{
   const notice=$('#toast');
   if(notice && notice.parentNode===modal) document.body.append(notice);
 });
@@ -773,37 +1066,89 @@ function bind(action,fn) {
   const el=modal.querySelector('[data-act="'+action+'"]');
   if(el) el.onclick=fn;
 }
-modal.addEventListener('click',e=>{if(e.target.closest('[data-act="close"]')) modal.close();});
+modal?.addEventListener('click',e=>{if(e.target.closest('[data-act="close"]')) modal.close();});
 const footer=html=>'<div class="modalfoot">'+html+'</div>';
 const option=(k,label,current)=>'<option value="'+esc(k)+'" '+(k===current?'selected':'')+'>'+esc(label)+'</option>';
 const selectMode=mode=>'<label>'+t('Product','Тип изделия')+'<select id="mode">'+modes.map(k=>option(k,modeName(k),mode)).join('')+'</select></label>';
 function theme() {
+  if(!$('#theme')) return;
   document.documentElement.dataset.theme=dark?'dark':'light';
   $('#theme').innerHTML=icon(dark?'sun':'moon');
   $('#theme').title=dark?t('Light theme','Светлая тема'):t('Dark theme','Тёмная тема');
   $('#theme').setAttribute('aria-label',$('#theme').title);
 }
 function language() {
-  document.documentElement.lang=lang;
-  document.title=$('title').dataset[lang];
+  document.documentElement.lang=htmlLangCode(lang);
+  if($('title')?.dataset?.[lang]) document.title=$('title').dataset[lang];
   const desc=$('meta[name="description"]');
-  desc.content=desc.dataset[lang];
-  $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  if(desc?.dataset?.[lang]) desc.content=desc.dataset[lang];
+  if(page==='gallery') {
+    const selected=' span[lang="'+lang+'"]';
+    $$('article .set > div').forEach(view=>{
+      const product=view.closest('article').querySelector('strong'+selected);
+      const side=view.querySelector('small'+selected);
+      if(product&&side) view.querySelector('svg').setAttribute('aria-label',product.textContent+' · '+side.textContent);
+    });
+  }
+  $$('#language [data-lang]').forEach(el=>{
+    const active=el.dataset.lang===lang;
+    if(el.tagName==='A') {
+      if(active) el.setAttribute('aria-current','page');
+      else el.removeAttribute('aria-current');
+    } else {
+      el.setAttribute('aria-pressed',String(active));
+    }
+  });
+  if($('#language')) $('#language').setAttribute('aria-label',t('Language','Язык'));
   $$('a[data-local]').forEach(a=>{
-    const url=new URL(a.href);
+    const raw=a.dataset.origHref||(a.dataset.origHref=a.getAttribute('href')||'');
+    if(page!=='app' && /^(?:\.\.\/)?index\.html(?:\?sample=([^#]+))?(#.*)?$/.test(raw)) {
+      const m=raw.match(/^(?:\.\.\/)?index\.html(\?sample=[^#]+)?(#.*)?$/);
+      a.setAttribute('href',studioRelHref(lang)+(m[1]||'')+(m[2]||''));
+      return;
+    }
+    if(staticLang && /^\.\/index\.html(#.*)?$/.test(raw)) return;
+    const url=new URL(raw,location.href);
     url.searchParams.set('lang',lang);
     a.href=url.href;
   });
   theme();
 }
 $$('i[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
-$('#theme').onclick=()=>{dark=!dark;storePref('theme',dark?'dark':'light');theme();};
-$$('[data-lang]').forEach(b=>b.onclick=()=>{
-  lang=b.dataset.lang;storePref('lang',lang);
-  try{const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u);}catch{}
+if($('#theme')) $('#theme').onclick=()=>{dark=!dark;storePref('theme',dark?'dark':'light');theme();};
+const languageButtons=$$('#language [data-lang]');
+function selectLanguage(code){
+  if(!knownLang(code))return;
+  lang=code;
+  storePref('lang',lang);
+  if(!staticLang){
+    try{const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u);}catch{}
+  }
   language();
   if(page==='app') render();
   if(page==='proof') renderReview();
+}
+languageButtons.forEach((button,i)=>{
+  button.addEventListener('click',e=>{
+    const code=button.dataset.lang;
+    storePref('lang',code);
+    if(button.tagName==='A' && staticLang) {
+      if(code===staticLang) e.preventDefault();
+      return;
+    }
+    if(button.tagName==='A') e.preventDefault();
+    selectLanguage(code);
+  });
+  button.addEventListener('keydown',event=>{
+    if(event.isComposing||event.altKey||event.ctrlKey||event.metaKey)return;
+    const last=languageButtons.length-1;
+    const nav={ArrowLeft:i===0?last:i-1,ArrowRight:i===last?0:i+1,Home:0,End:last};
+    if(!Object.hasOwn(nav,event.key))return;
+    event.preventDefault();
+    const next=languageButtons[nav[event.key]];
+    next.focus();
+    next.click();
+  });
 });
 language();
 async function copyText(value,success) {
@@ -1246,7 +1591,7 @@ async function createSheet() {
     stockTable(m)+'<p>'+t('Check every inscription, size and quantity. Images are schematic.','Сверьте надписи, размеры и количество. Изображения условные.')+'</p>'+
     '<div class="cards">'+model[3].map((r,i)=>card(model[0],asRecord(model[2],r),i)).join('')+'</div>'+
     '<div class="sign"><b>'+t('Approved for production','Тираж утверждён в производство')+' · '+revision+'</b><div>'+t('Client name','Заказчик')+' ____________________ &nbsp; '+t('Signature','Подпись')+' ______________ &nbsp; '+t('Date','Дата')+' ____________</div>'+
-    '<small>Checked with ProofRoster · '+BASE_URL.replace('https://','')+'/</small></div>';
+    '<small>'+t('Checked with ProofRoster','Проверено в ProofRoster')+' · '+BASE_URL.replace('https://','')+'/</small></div>';
   if(modal.open) modal.close();
   window.print();
 }
@@ -1254,7 +1599,7 @@ const privacy=()=>t('Anyone with this link can read the roster. Share it only wi
 async function sendLink() {
   const url=await makeLink(proofModel(job),lang);
   const local=location.protocol==='file:';
-  const testHref=new URL('proof/index.html',location.href).href+url.slice(url.indexOf('#'));
+  const testHref=new URL(rootPrefix+'proof/index.html',location.href).href+url.slice(url.indexOf('#'));
   show(t('Client proof link','Ссылка для клиента'),'<p>'+privacy()+'</p><textarea rows="3" id="url" readonly>'+esc(url)+'</textarea>'+
     (local?'<p class="fine">'+t('The public link works after deployment. Preview this copy locally below.','Публичная ссылка заработает после выкладки сайта. Ниже можно открыть локальную копию.')+'</p>':'')+
     footer('<a class="btn" href="'+esc(testHref)+'" target="_blank" rel="noopener noreferrer">'+icon('eye')+t('Preview','Открыть')+'</a>'+btn('recopy',t('Copy link','Скопировать'),'copy','main')));
@@ -1273,7 +1618,7 @@ async function deliver(type,confirmed=false) {
   if(!confirmed && (errors || warns)) {
     show(t('Review flagged rows','Проверьте отмеченные строки'),'<p>'+label('error')+' · '+errors+' &nbsp; '+label('warn')+' · '+warns+'</p><p>'+
       t('The proof will include the current text exactly as shown. Resolve issues first, or continue if these values are intentional.','В карточки попадут текущие значения. Исправьте ошибки или продолжите, если данные указаны верно.')+'</p>'+
-      (type==='link'?'<p class="fine">'+privacy()+'</p>':'')+footer(btn('close',t('Back','Назад'))+btn('continue',type==='link'?t('Copy proof link','Скопировать ссылку'):t('Print / PDF','Печать / PDF'),type==='link'?'link':'printer','main')));
+      (type==='link'?'<p class="fine">'+privacy()+'</p>':'')+footer(btn('close',t('Go back','Назад'))+btn('continue',type==='link'?t('Copy proof link','Скопировать ссылку'):t('Print / PDF','Печать / PDF'),type==='link'?'link':'printer','main')));
     bind('continue',()=>deliver(type,true));return;
   }
   try {
@@ -1291,7 +1636,7 @@ function workspace() {
   $$('a[data-local]').forEach(a=>a.addEventListener('click',e=>{
     if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const url=new URL(a.href);
-    if(url.pathname!==new URL('index.html',location.href).pathname) return;
+    if(url.pathname!==location.pathname && url.pathname!==new URL('./index.html',location.href).pathname) return;
     e.preventDefault();
     if(url.hash==='#pricing') $('#pricing').scrollIntoView();
     else window.scrollTo(0,0);
@@ -1317,6 +1662,7 @@ function workspace() {
     }
   });
   $('#grid').addEventListener('keydown',e=>{
+    if(e.isComposing||e.keyCode===229)return; // Enter may confirm an IME candidate.
     if(e.key==='Enter' && e.target.matches('input')) {
       const row=e.target.closest('tr').nextElementSibling;
       if(filter!=='all') {e.target.blur();grid();}
@@ -1372,6 +1718,7 @@ function workspace() {
     preview();
   };
   document.addEventListener('keydown',e=>{
+    if(e.isComposing||e.keyCode===229)return; // Enter may confirm an IME candidate.
     if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.code==='KeyZ'||e.key==='z')&&!modal.open&&
       (!e.target.matches('input,textarea')||blank())){e.preventDefault();undo();}
   });
@@ -1442,7 +1789,7 @@ function renderReview() {
     main.innerHTML='<div class="panel info"><h1>'+t('Client proof review','Согласование тиража')+'</h1><p>'+
       (bad?t('This proof link is incomplete or invalid. Request a fresh link or PDF from the shop.','Ссылка неполная или повреждена. Попросите цех прислать новую ссылку или PDF.'):
         location.hash?t('Opening proof…','Открываем тираж…'):t('Open the complete link from your print shop, including everything after #.','Откройте полную ссылку от цеха, включая часть после #.'))+
-      '</p><a class="btn" href="../index.html?lang='+lang+'">ProofRoster</a></div>';
+      '</p><a class="btn" href="'+studioRelHref(lang)+'">ProofRoster</a></div>';
     return;
   }
   const {items,title,revision,layout,mode}=review;

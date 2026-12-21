@@ -1,18 +1,17 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title data-en="Client proof review | ProofRoster" data-ru="Согласование тиража | ProofRoster">Client proof review | ProofRoster</title>
-<meta name="description" content="Review every personalized item, request corrections or copy a revision-specific approval." data-en="Review every personalized item, request corrections or copy a revision-specific approval." data-ru="Сверьте каждую позицию, укажите правки или скопируйте подтверждение с кодом ревизии.">
+<title data-en="Client proof review | ProofRoster" data-de="Druckfreigabe durch den Kunden · ProofRoster" data-es="Revisión del cliente · ProofRoster" data-ko="고객 시안 확인 · ProofRoster" data-ja="お客様用の校正確認 · ProofRoster" data-zh="客户校样确认 · ProofRoster" data-ru="Согласование тиража | ProofRoster">Client proof review | ProofRoster</title>
+<meta name="description" content="Review every personalized item, request corrections or copy a revision-specific approval." data-en="Review every personalized item, request corrections or copy a revision-specific approval." data-de="Prüfen Sie jeden personalisierten Artikel, fordern Sie Änderungen an oder kopieren Sie die Freigabe für diese Version." data-es="Revise cada artículo personalizado, pida correcciones o copie la aprobación de esta versión." data-ko="개인별 제작 항목을 확인한 후 수정을 요청하거나 해당 버전의 승인 내용을 복사하세요." data-ja="各アイテムを確認し、修正を依頼するか、その版の承認内容をコピーしてください。" data-zh="逐项核对定制内容，提出修改要求或复制对应版本的确认信息。" data-ru="Сверьте каждую позицию, укажите правки или скопируйте подтверждение с кодом ревизии.">
+<meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://blackpirat888.github.io/ProofRoster/proof/">
-<link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/proof/?lang=en">
-<link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/proof/?lang=ru">
-<link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/proof/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2235%22%20height%3D%2238%22%20viewBox%3D%220%200%2036%2038%22%3E%3Cpath%20d%3D%22M3%206Q3%202%207%202H25L33%2010V31Q33%2035%2029%2035H7Q3%2035%203%2031Z%22%20fill%3D%22%232563EB%22%2F%3E%3Cpath%20d%3D%22M25%202V9Q25%2011%2027%2011H33Z%22%20fill%3D%22%2391C7FF%22%2F%3E%3Cpath%20d%3D%22M10%2018L15%2023L26%2012%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M11%2028H24%22%20stroke%3D%22%2395C8FF%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../languages.css">
 
 <script defer src="../app.js"></script>
 </head>
@@ -22,8 +21,16 @@
   <a class="brand" href="../index.html" data-local><svg aria-hidden="true" width="35" height="38" viewBox="0 0 36 38"><path d="M3 6Q3 2 7 2H25L33 10V31Q33 35 29 35H7Q3 35 3 31Z" fill="#2563EB"/><path d="M25 2V9Q25 11 27 11H33Z" fill="#91C7FF"/><path d="M10 18L15 23L26 12" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 28H24" stroke="#95C8FF" stroke-width="2.2" stroke-linecap="round"/></svg>ProofRoster</a>
   <nav></nav>
   <div class="headtools">
-   <span class="local"><i data-icon="shield" aria-hidden="true"></i><span lang="en">Local only</span><span lang="ru">Локально</span></span>
-   <div class="languages"><button data-lang="en">EN</button><button data-lang="ru">RU</button></div>
+   <span class="local"><i data-icon="shield" aria-hidden="true"></i><span lang="en">Local only</span><span lang="ru">Локально</span><span lang="de">Nur lokal</span><span lang="es">Solo local</span><span lang="ko">로컬 처리</span><span lang="ja">端末内で処理</span><span lang="zh">仅本地处理</span></span>
+   <div class="languages" id="language" role="group" aria-label="Language">
+    <button type="button" data-lang="en" lang="en" title="English" aria-label="English" aria-pressed="true">EN</button>
+    <button type="button" data-lang="ru" lang="ru" title="Русский" aria-label="Русский" aria-pressed="false">RU</button>
+    <button type="button" data-lang="de" lang="de" title="Deutsch" aria-label="Deutsch" aria-pressed="false">DE</button>
+    <button type="button" data-lang="es" lang="es" title="Español" aria-label="Español" aria-pressed="false">ES</button>
+    <button type="button" data-lang="zh" lang="zh" title="简体中文" aria-label="简体中文" aria-pressed="false">中文</button>
+    <button type="button" data-lang="ja" lang="ja" title="日本語" aria-label="日本語" aria-pressed="false">日本語</button>
+    <button type="button" data-lang="ko" lang="ko" title="한국어" aria-label="한국어" aria-pressed="false">한국어</button>
+   </div>
    <button class="tool" id="theme"></button>
   </div>
  </div>
@@ -32,8 +39,8 @@
 <footer class="wrap bottom">
  <span>© 2026 Colibri Labs</span>
  <a href="../index.html" data-local>ProofRoster</a>
- <a href="../csv-roster-check/index.html" data-local><span lang="en">CSV guide</span><span lang="ru">Проверка CSV</span></a>
- <a href="../legal/index.html" data-local><span lang="en">Privacy &amp; terms</span><span lang="ru">Конфиденциальность и условия</span></a>
+ <a href="../csv-roster-check/index.html" data-local><span lang="en">CSV guide</span><span lang="ru">Проверка CSV</span><span lang="de">CSV-Hilfe</span><span lang="es">Guía CSV</span><span lang="ko">CSV 가이드</span><span lang="ja">CSVガイド</span><span lang="zh">CSV 指南</span></a>
+ <a href="../legal/index.html" data-local><span lang="en">Privacy &amp; terms</span><span lang="ru">Конфиденциальность и условия</span><span lang="de">Datenschutz und Nutzungsbedingungen</span><span lang="es">Privacidad y condiciones</span><span lang="ko">개인정보 처리방침 및 이용약관</span><span lang="ja">プライバシーと利用規約</span><span lang="zh">隐私与条款</span></a>
 </footer>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <div id="toast" role="status" hidden></div>

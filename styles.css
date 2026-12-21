@@ -23,7 +23,7 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
-[hidden],html[lang=en] [lang=ru],html[lang=ru] [lang=en],#paper{display:none!important}
+[hidden],#paper{display:none!important}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{line-height:1.22;letter-spacing:-.035em;font-weight:700}
 h1{font-size:34px}
@@ -52,10 +52,9 @@ nav .active:after{position:absolute;bottom:-1px;content:"";height:3px;border-rad
 .headtools{margin-left:auto;gap:16px}
 .local{font-size:13px;color:var(--sub);font-weight:500;gap:7px;border-right:1px solid var(--line);padding-right:22px;margin-right:4px}
 .local svg{color:var(--ok)}
-.languages{background:var(--bg);border-radius:9px;padding:3px;gap:2px;border:1px solid var(--rule)}
-.languages button{color:var(--dim);font-size:12px;line-height:26px;font-weight:650;width:36px;border-radius:6px}
-.languages [aria-pressed=true]{background:var(--panel);color:var(--blue);box-shadow:0 1px 4px #153A7226}
-[data-theme=dark] :is(nav a.active,.languages [aria-pressed=true],.textbtn,.filter[aria-pressed=true],.samples [aria-pressed=true],a:not(.btn,.brand)){color:#91BBFF}
+
+
+[data-theme=dark] :is(nav a.active,.textbtn,.filter[aria-pressed=true],.samples [aria-pressed=true],a:not(.btn,.brand)){color:#91BBFF}
 .tool{height:33px;width:33px;justify-content:center;color:var(--sub);border-radius:7px;flex-shrink:0}
 .tool:hover:not(:disabled),.btn.bare:hover{color:var(--blue);background:var(--tint)}
 #theme{border:1px solid var(--line);border-radius:9px;height:36px;width:36px}
@@ -335,7 +334,7 @@ progress{display:block;width:150px;height:7px;accent-color:var(--ok);margin-top:
  #pager:not(:empty){order:3;width:100%;justify-content:center}
  aside{grid-template-columns:minmax(0,1fr)}
  .preview{grid-row:auto}
- .bottom a:nth-child(2){display:none}
+ .bottom a[data-local]:nth-child(2){display:none}
  .formpair{grid-template-columns:1fr}
  .modalfoot{gap:8px}
  .modalfoot .btn{font-size:12px;padding:8px 10px;white-space:normal}
@@ -354,7 +353,7 @@ progress{display:block;width:150px;height:7px;accent-color:var(--ok);margin-top:
  .prose{padding-top:18px}
  .prose h1{font-size:24px}
  textarea,select,label input:not([type=checkbox]),.cell input{font-size:16px}
- .languages button{width:31px}
+
  .bottom{padding-block:22px}
 }
 @media screen and (max-width:415px){
@@ -586,4 +585,71 @@ aside{gap:13px}.stock .paneltop{height:46px}
  #paper .proofcard{border-color:#b8cbe0}
  #paper .cardpic:has(.proofViews){padding-top:4mm}
  #paper .index,#paper .quantity{top:1.2mm}
+}
+
+
+:root:lang(ko){--pr-cjk:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif}
+:root:lang(ja){--pr-cjk:"Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans CJK JP",sans-serif}
+:root:lang(zh){--pr-cjk:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+:root:is(:lang(ko),:lang(ja),:lang(zh)) {font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,var(--pr-cjk)}
+:root:is(:lang(ko),:lang(ja),:lang(zh)) .art text {font-family:Arial,var(--pr-cjk)}
+:root:is(:lang(ko),:lang(ja),:lang(zh)) :is(h1,h2,h3,th,.btn,.badge,.filter,.textbtn){letter-spacing:normal}
+:root:lang(ko) :is(.info,.prose,.modalbody,.intro){word-break:keep-all;overflow-wrap:anywhere}
+:root:is(:lang(ko),:lang(ja),:lang(zh)) .prose p{line-height:1.85}
+:root:is(:lang(ko),:lang(ja),:lang(zh)) .badge{font-size:12px;white-space:normal;text-align:left}
+:root:is(:lang(ko),:lang(ja),:lang(zh)) .paneltop{flex-wrap:wrap;gap:6px}
+@media screen and (max-width:1150px){
+ .headinner{gap:19px}.headinner nav{gap:17px}.headtools{gap:9px}
+ .headtools .local{display:none}
+}
+@media screen and (max-width:865px){.headinner nav{display:none}}
+@media screen and (max-width:790px){
+ .headinner{gap:4px}.headtools{gap:6px}
+ 
+ :root:is(:lang(ko),:lang(ja),:lang(zh)) :is(.actions .btn,#mobileType,#showDemos){white-space:normal;line-height:1.4;min-height:42px;height:auto}
+}
+@media screen and (max-width:365px){
+ .headinner .brand{font-size:16px;gap:4px}.headinner .brand svg{width:20px}
+ .headtools{gap:4px}
+}
+@media screen and (max-width:325px){.headinner .brand svg{display:none}}
+
+@media print{
+ :root:is(:lang(ko),:lang(ja),:lang(zh)) body{font-family:Arial,var(--pr-cjk)}
+}
+@media screen and (max-width:420px){
+ :root:is(:lang(ko),:lang(ja),:lang(zh)) .intro .actions{align-items:stretch}
+ :root:is(:lang(ko),:lang(ja),:lang(zh)) .intro .actions .btn{padding-inline:5px}
+}
+
+/* Long labels in German and Spanish. */
+:root:is(:lang(de),:lang(es)) :is(.paneltop,.decision,.modalfoot){flex-wrap:wrap}
+:root:is(:lang(de),:lang(es)) .info .paneltop{height:auto;min-height:54px;gap:10px;padding-block:8px}
+:root:is(:lang(de),:lang(es)) :is(.prose,.info,.decision,.answerbar,.modaltop,.modalbody,.bottom) {overflow-wrap:anywhere;hyphens:auto}
+:root:is(:lang(de),:lang(es)) :is(.btn,.badge,.decision .textbtn,.catalog button){white-space:normal;line-height:1.35}
+:root:is(:lang(de),:lang(es)) .badge{font-size:12px;text-align:left}
+:root:is(:lang(de),:lang(es)) .bar #filters{gap:12px}
+:root:is(:lang(de),:lang(es)) #samples button{line-height:1.2}
+.prose pre{overflow-x:auto}
+@media screen and (min-width:1061px) and (max-width:1370px){
+ :root:is(:lang(de),:lang(es)) #samples>span{display:none}
+ :root:is(:lang(de),:lang(es)) #samples button{font-size:12px;gap:4px;padding-inline:8px}
+ :root:is(:lang(de),:lang(es)) #samples{gap:5px}
+}
+@media screen and (max-width:925px){:root:is(:lang(de),:lang(es)) .job{gap:10px}}
+@media screen and (max-width:660px){
+ :root:is(:lang(de),:lang(es)) .actions{align-items:stretch}
+ :root:is(:lang(de),:lang(es)) .actions .btn{padding-inline:6px;gap:4px;font-size:12px;min-height:42px}
+ :root:is(:lang(de),:lang(es)) .job .actions{grid-template-columns:auto auto minmax(0,1fr)}
+ :root:is(:lang(de),:lang(es)) .job .actions .icon{display:none}
+ :root:is(:lang(de),:lang(es)) .bar #filters{gap:4px}
+ :root:is(:lang(de),:lang(es)) #samples :is(#showDemos,#mobileType){height:auto;min-height:39px;white-space:normal}
+ :root:is(:lang(de),:lang(es)) #samples #mobileType{max-width:60%}
+ :root:is(:lang(de),:lang(es)) :is(.info .paneltop,.modalfoot){padding-inline:0}
+}
+@media screen and (max-width:445px){
+ :root:is(:lang(de),:lang(es)) .filter{flex-direction:column;justify-content:center;gap:3px}
+ :root:is(:lang(de),:lang(es)) .intro .actions .icon{display:none}
+ :root:is(:lang(de),:lang(es)) .job .actions .btn{font-size:11.5px;padding-inline:3px}
+ :root:is(:lang(de),:lang(es)) .tablefoot{gap:6px}
 }

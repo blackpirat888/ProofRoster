@@ -1,18 +1,24 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title data-en="How to Check a Team Jersey or Engraving CSV Roster Before Printing" data-ru="Как проверить CSV перед печатью формы или гравировкой">How to Check a Team Jersey or Engraving CSV Roster Before Printing</title>
-<meta name="description" content="A practical CSV guide with examples for jersey numbers, engraving limits, stock totals and client approval." data-en="A practical CSV guide with examples for jersey numbers, engraving limits, stock totals and client approval." data-ru="Примеры CSV и проверка номеров, длины гравировки, количества заготовок и согласования.">
+<title data-en="How to Check a Team Jersey or Engraving CSV Roster Before Printing" data-de="So prüfen Sie eine CSV-Liste für Trikots oder Gravuren vor der Produktion" data-es="Cómo revisar una lista CSV de camisetas o grabados antes de imprimir" data-ko="유니폼 인쇄와 각인 전 CSV 명단 검사 방법" data-ja="ユニフォーム印刷や刻印の前にCSV名簿を確認する方法" data-zh="球衣印刷或雕刻前如何检查 CSV 名单" data-ru="Как проверить CSV перед печатью формы или гравировкой">How to Check a Team Jersey or Engraving CSV Roster Before Printing</title>
+<meta name="description" content="A practical CSV guide with examples for jersey numbers, engraving limits, stock totals and client approval." data-en="A practical CSV guide with examples for jersey numbers, engraving limits, stock totals and client approval." data-de="CSV-Anleitung mit Beispielen für Trikotnummern, Gravurlängen, Rohlingbedarf und Druckfreigabe." data-es="Guía práctica de CSV con ejemplos de dorsales, límites de grabado, cantidades de piezas y aprobación del cliente." data-ko="등번호, 각인 글자 수, 무지 제품 수량 및 고객 승인 절차를 예시로 설명하는 CSV 실무 가이드입니다." data-ja="背番号、刻印の文字数、必要数の集計、お客様の承認を例で解説するCSVガイドです。" data-zh="通过示例学习如何检查球衣号码、雕刻字数、坯件总量及获取客户确认。" data-ru="Примеры CSV и проверка номеров, длины гравировки, количества заготовок и согласования.">
 <link rel="canonical" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/">
 <link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=en">
 <link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=ru">
+<link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=de">
+<link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=es">
+<link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=ko">
+<link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=ja">
+<link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=zh">
 <link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2235%22%20height%3D%2238%22%20viewBox%3D%220%200%2036%2038%22%3E%3Cpath%20d%3D%22M3%206Q3%202%207%202H25L33%2010V31Q33%2035%2029%2035H7Q3%2035%203%2031Z%22%20fill%3D%22%232563EB%22%2F%3E%3Cpath%20d%3D%22M25%202V9Q25%2011%2027%2011H33Z%22%20fill%3D%22%2391C7FF%22%2F%3E%3Cpath%20d%3D%22M10%2018L15%2023L26%2012%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M11%2028H24%22%20stroke%3D%22%2395C8FF%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../languages.css">
 
 <script defer src="../app.js"></script>
 </head>
@@ -20,10 +26,18 @@
 <header class="sitehead">
  <div class="wrap headinner">
   <a class="brand" href="../index.html" data-local><svg aria-hidden="true" width="35" height="38" viewBox="0 0 36 38"><path d="M3 6Q3 2 7 2H25L33 10V31Q33 35 29 35H7Q3 35 3 31Z" fill="#2563EB"/><path d="M25 2V9Q25 11 27 11H33Z" fill="#91C7FF"/><path d="M10 18L15 23L26 12" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 28H24" stroke="#95C8FF" stroke-width="2.2" stroke-linecap="round"/></svg>ProofRoster</a>
-  <nav><a class="" href="../index.html" data-local><span lang="en">Workspace</span><span lang="ru">Проверка</span></a><a class="active" href="../csv-roster-check/index.html" data-local><span lang="en">CSV guide</span><span lang="ru">Справка</span></a><a class="" href="../index.html#pricing" data-local><span lang="en">Pricing</span><span lang="ru">Тарифы</span></a></nav>
+  <nav><a class="" href="../index.html" data-local><span lang="en">Workspace</span><span lang="ru">Проверка</span><span lang="de">Arbeitsbereich</span><span lang="es">Área de trabajo</span><span lang="ko">작업 공간</span><span lang="ja">作業画面</span><span lang="zh">工作区</span></a><a class="active" href="../csv-roster-check/index.html" data-local><span lang="en">CSV guide</span><span lang="ru">Справка</span><span lang="de">CSV-Hilfe</span><span lang="es">Guía CSV</span><span lang="ko">CSV 가이드</span><span lang="ja">CSVガイド</span><span lang="zh">CSV 指南</span></a><a class="" href="../index.html#pricing" data-local><span lang="en">Pricing</span><span lang="ru">Тарифы</span><span lang="de">Preise</span><span lang="es">Precios</span><span lang="ko">요금</span><span lang="ja">料金</span><span lang="zh">价格</span></a></nav>
   <div class="headtools">
-   <span class="local"><i data-icon="shield" aria-hidden="true"></i><span lang="en">Local only</span><span lang="ru">Локально</span></span>
-   <div class="languages"><button data-lang="en">EN</button><button data-lang="ru">RU</button></div>
+   <span class="local"><i data-icon="shield" aria-hidden="true"></i><span lang="en">Local only</span><span lang="ru">Локально</span><span lang="de">Nur lokal</span><span lang="es">Solo local</span><span lang="ko">로컬 처리</span><span lang="ja">端末内で処理</span><span lang="zh">仅本地处理</span></span>
+   <div class="languages" id="language" role="group" aria-label="Language">
+    <button type="button" data-lang="en" lang="en" title="English" aria-label="English" aria-pressed="true">EN</button>
+    <button type="button" data-lang="ru" lang="ru" title="Русский" aria-label="Русский" aria-pressed="false">RU</button>
+    <button type="button" data-lang="de" lang="de" title="Deutsch" aria-label="Deutsch" aria-pressed="false">DE</button>
+    <button type="button" data-lang="es" lang="es" title="Español" aria-label="Español" aria-pressed="false">ES</button>
+    <button type="button" data-lang="zh" lang="zh" title="简体中文" aria-label="简体中文" aria-pressed="false">中文</button>
+    <button type="button" data-lang="ja" lang="ja" title="日本語" aria-label="日本語" aria-pressed="false">日本語</button>
+    <button type="button" data-lang="ko" lang="ko" title="한국어" aria-label="한국어" aria-pressed="false">한국어</button>
+   </div>
    <button class="tool" id="theme"></button>
   </div>
  </div>
@@ -31,10 +45,10 @@
 
 <main class="wrap prose">
 <article class="panel">
-<h1><span lang="en">How to Check a Team Jersey or Engraving CSV Roster Before Printing</span><span lang="ru">Как проверить CSV со списком для формы или гравировки до печати</span></h1>
-<p><span lang="en">Start with the original sheet. Set the number column to text before typing 00 or 07. Once a spreadsheet has saved 7, only the client can confirm which version belongs on the shirt.</span><span lang="ru">Возьмите исходную таблицу. Задайте текстовый формат столбцу номеров до ввода 00 и 07. Если в файле уже осталось 7, уточните у клиента, какой номер печатать.</span></p>
-<h2><span lang="en">1. Keep one item per row</span><span lang="ru">1. Одна позиция в каждой строке</span></h2>
-<p><span lang="en">Copy a range from Sheets or Excel. You can also export CSV or TSV in UTF-8 or Windows-1251. Include the team when two squads use the same numbers. Put quotes around values with a separator.</span><span lang="ru">Скопируйте диапазон из Excel или Google Таблиц. Можно сохранить CSV или TSV в UTF-8 или Windows-1251. Для разных команд с одинаковыми номерами добавьте столбец команды. Значение с разделителем заключите в кавычки.</span></p>
+<h1><span lang="en">How to Check a Team Jersey or Engraving CSV Roster Before Printing</span><span lang="ru">Как проверить CSV со списком для формы или гравировки до печати</span><span lang="de">So prüfen Sie eine CSV-Liste für Trikots oder Gravuren vor der Produktion</span><span lang="es">Cómo revisar una lista CSV de camisetas o grabados antes de imprimir</span><span lang="ko">유니폼 인쇄와 각인 전 CSV 명단 검사 방법</span><span lang="ja">ユニフォーム印刷や刻印の前にCSV名簿を確認する方法</span><span lang="zh">球衣印刷或雕刻前如何检查 CSV 名单</span></h1>
+<p><span lang="en">Start with the original sheet. Set the number column to text before typing 00 or 07. Once a spreadsheet has saved 7, only the client can confirm which version belongs on the shirt.</span><span lang="ru">Возьмите исходную таблицу. Задайте текстовый формат столбцу номеров до ввода 00 и 07. Если в файле уже осталось 7, уточните у клиента, какой номер печатать.</span><span lang="de">Beginnen Sie mit der Originaltabelle. Formatieren Sie die Nummernspalte als Text, bevor Sie 00 oder 07 eingeben. Hat die Tabelle bereits eine 7 gespeichert, kann nur der Kunde bestätigen, welche Schreibweise auf das Trikot gehört.</span><span lang="es">Empiece con la hoja original. Antes de escribir 00 o 07, dé formato de texto a la columna de dorsales. Si la hoja ya ha guardado un 7, solo el cliente puede confirmar qué versión debe ir en la camiseta.</span><span lang="ko">원본 시트에서 시작하세요. 00이나 07을 입력하기 전에 번호 열을 텍스트 형식으로 설정하세요. 이미 7로 저장했다면 유니폼에 7과 07 중 무엇을 인쇄할지 고객에게 확인해야 합니다.</span><span lang="ja">元のシートで、00や07を入力する前に番号列を文字列形式にします。すでに7として保存されている場合は、7と07のどちらを印刷するかお客様に確認してください。</span><span lang="zh">从原始表格开始。输入 00 或 07 之前，请先将号码列设为文本格式。如果表格已将号码保存为 7，只有客户能确认球衣上应印 7 还是 07。</span></p>
+<h2><span lang="en">1. Keep one item per row</span><span lang="ru">1. Одна позиция в каждой строке</span><span lang="de">1. Ein Artikel pro Zeile</span><span lang="es">1. Use una fila por artículo</span><span lang="ko">1. 한 행에 한 항목만 입력하기</span><span lang="ja">1. 1行に1項目を入力</span><span lang="zh">1. 每行填写一个项目</span></h2>
+<p><span lang="en">Copy a range from Sheets or Excel. You can also export CSV or TSV in UTF-8 or Windows-1251. Include the team when two squads use the same numbers. Put quotes around values with a separator.</span><span lang="ru">Скопируйте диапазон из Excel или Google Таблиц. Можно сохранить CSV или TSV в UTF-8 или Windows-1251. Для разных команд с одинаковыми номерами добавьте столбец команды. Значение с разделителем заключите в кавычки.</span><span lang="de">Kopieren Sie einen Bereich aus Google Sheets oder Excel. Alternativ können Sie eine CSV- oder TSV-Datei in UTF-8 oder Windows-1251 exportieren. Für Umlaute und ß wählen Sie UTF-8. Geben Sie das Team an, wenn zwei Mannschaften dieselben Nummern verwenden. Setzen Sie Werte, die das Trennzeichen enthalten, in Anführungszeichen.</span><span lang="es">Copie un rango de Google Sheets o Excel. También puede exportar un CSV o TSV en UTF-8 o Windows-1251. Elija UTF-8 para conservar las tildes y la ñ. Incluya el equipo si dos plantillas usan los mismos dorsales. Escriba entre comillas los valores que contengan el separador.</span><span lang="ko">Google 스프레드시트나 Excel에서 범위를 복사하세요. UTF-8 또는 Windows-1251로 저장한 CSV와 TSV도 사용할 수 있습니다. 한글은 UTF-8로 저장하세요. 두 팀이 같은 번호를 쓰면 팀을 표시하고 구분자가 포함된 값은 큰따옴표로 묶으세요.</span><span lang="ja">Google スプレッドシートまたはExcelから範囲をコピーします。UTF-8またはWindows-1251のCSVやTSVも使用できます。日本語はUTF-8で保存してください。別のチームで同じ番号を使う場合はチーム名を入れ、区切り文字を含む値は二重引用符で囲みます。</span><span lang="zh">从 Google 表格或 Excel 复制单元格区域。也可导入 UTF-8 或 Windows-1251 编码的 CSV 或 TSV，中文请使用 UTF-8。不同队伍使用相同号码时，请填写队名。包含分隔符的值须用双引号括起。</span></p>
 <pre lang="en">Name,Number,Size,Team,Qty
 MILLER,07,M,North,1
 IVАNOV,7,XS,North,1
@@ -42,26 +56,51 @@ ANDERSON,07,L,South,1</pre>
 <pre lang="ru">Фамилия,Номер,Размер,Команда,Количество
 МИЛЛЕР,07,M,Север,1
 ИВAНОВ,7,XS,Север,1
-АНДЕРСОН,07,L,Юг,1</pre>
-<p><span lang="en">Paste this example and confirm the column mapping. The second surname mixes scripts. Restoring its zero would also create a duplicate in North. The 07 in South is independent.</span><span lang="ru">Вставьте пример и проверьте назначение столбцов. Во второй фамилии смешаны алфавиты. Если вернуть ноль, в команде «Север» появится дубль. Номер 07 в команде «Юг» проверяется отдельно.</span></p>
-<h2><span lang="en">2. Set the width and quantity checks</span><span lang="ru">2. Настройте лимиты и сверьте количество</span></h2>
-<p><span lang="en">For jerseys, check names over 10 characters on small sizes and over 14 on adult sizes. Set a separate limit per engraving line. These are character counts. Test the actual lettering at print size in your artwork software.</span><span lang="ru">По умолчанию для маленьких размеров проверяем фамилии длиннее 10 символов, для взрослых длиннее 14. Для плашки настройте предел на каждую строку. Проверьте реальную ширину в макете с выбранным шрифтом.</span></p>
+АНДЕРСОН,07,L,Юг,1</pre><pre lang="de">Name,Nummer,Größe,Team,Menge
+MÜLLER,07,M,Nord,1
+IVАNOV,7,XS,Nord,1
+SCHÄFER,07,L,Süd,1</pre><pre lang="es">Nombre,Dorsal,Talla,Equipo,Cantidad
+MUÑOZ,07,M,Norte,1
+IVАNOV,7,XS,Norte,1
+GARCÍA,07,L,Sur,1</pre><pre lang="ko">이름,번호,사이즈,팀,수량
+김민준,07,M,북부,1
+IVАNOV,7,XS,북부,1
+이서연,07,L,남부,1</pre><pre lang="ja">氏名,背番号,サイズ,チーム,数量
+佐藤葵,07,M,北,1
+IVАNOV,7,XS,北,1
+田中蓮,07,L,南,1</pre><pre lang="zh">姓名,号码,尺码,队伍,数量
+李明,07,M,北队,1
+IVАNOV,7,XS,北队,1
+陈雨,07,L,南队,1</pre>
+<p><span lang="en">Paste this example and confirm the column mapping. The second surname mixes scripts. Restoring its zero would also create a duplicate in North. The 07 in South is independent.</span><span lang="ru">Вставьте пример и проверьте назначение столбцов. Во второй фамилии смешаны алфавиты. Если вернуть ноль, в команде «Север» появится дубль. Номер 07 в команде «Юг» проверяется отдельно.</span><span lang="de">Fügen Sie das Beispiel ein und bestätigen Sie die Spaltenzuordnung. Der zweite Nachname enthält Buchstaben aus verschiedenen Alphabeten. Ergänzen Sie dort die führende Null, wäre die 07 im Team Nord doppelt. Im Team Süd ist die 07 davon unabhängig.</span><span lang="es">Pegue el ejemplo y confirme la asignación de columnas. El segundo apellido mezcla dos alfabetos. Si se recupera el cero inicial, el 07 se repetirá en el equipo Norte. El 07 del equipo Sur se comprueba por separado.</span><span lang="ko">예시를 붙여넣고 열 지정을 확인하세요. 두 번째 이름에는 라틴 문자와 키릴 문자가 섞여 있습니다. 번호 앞에 0을 복원하면 북부 팀에서 07이 중복됩니다. 남부 팀의 07은 별개입니다.</span><span lang="ja">例を貼り付け、列の割り当てを確認します。2番目の姓にはラテン文字とキリル文字が混在しています。先頭の0を戻すと北チーム内で07が重複します。南チームの07は別扱いです。</span><span lang="zh">粘贴示例并确认列的匹配。第二个姓名混用了拉丁字母和西里尔字母。补回前导零后，北队的 07 就会重复。南队的 07 单独计算。</span></p>
+<h2><span lang="en">2. Set the width and quantity checks</span><span lang="ru">2. Настройте лимиты и сверьте количество</span><span lang="de">2. Textlänge und Menge prüfen</span><span lang="es">2. Configure los límites de texto y las cantidades</span><span lang="ko">2. 너비와 수량 검사 설정하기</span><span lang="ja">2. 幅と数量のチェックを設定</span><span lang="zh">2. 设置宽度和数量检查</span></h2>
+<p><span lang="en">For jerseys, check names over 10 characters on small sizes and over 14 on adult sizes. Set a separate limit per engraving line. These are character counts. Test the actual lettering at print size in your artwork software.</span><span lang="ru">По умолчанию для маленьких размеров проверяем фамилии длиннее 10 символов, для взрослых длиннее 14. Для плашки настройте предел на каждую строку. Проверьте реальную ширину в макете с выбранным шрифтом.</span><span lang="de">Prüfen Sie bei kleinen Trikots Namen mit mehr als 10 Zeichen und bei Erwachsenengrößen Namen mit mehr als 14 Zeichen. Legen Sie für Gravuren ein eigenes Zeichenlimit pro Zeile fest. Prüfen Sie die tatsächliche Breite in Ihrem Grafikprogramm in Druckgröße.</span><span lang="es">Revise los nombres de más de 10 caracteres en camisetas pequeñas y de más de 14 en tallas de adulto. Defina un límite independiente por línea de grabado. Estos límites cuentan caracteres. Compruebe el ancho real del texto a tamaño de impresión en su programa de diseño.</span><span lang="ko">유니폼의 이름은 작은 사이즈에서 10자, 성인용에서 14자를 넘으면 확인하세요. 각인 문구는 한 줄당 제한을 따로 설정하세요. 글자 수 기준이므로 실제 글자 너비는 디자인 프로그램에서 인쇄 크기로 확인하세요.</span><span lang="ja">ユニフォームの氏名は小さいサイズで10文字、大人用で14文字を超える場合に確認します。刻印は1行ごとに上限を指定します。基準は文字数なので、実際の幅はデザインソフトで原寸にして確認してください。</span><span lang="zh">小码球衣姓名超过 10 个字符、成人款超过 14 个字符时需核对。请另设每行雕刻文字的上限。这些限制按字符数计算，实际宽度请在设计软件中按印刷原尺寸检查。</span></p>
 <pre lang="en">Line 1;Line 2;Line 3;Qty
 "Design; Team A";Winner;2027;2
 Engineering;Finalist;2027;1</pre>
 <pre lang="ru">Строка 1;Строка 2;Строка 3;Количество
 "Дизайн; команда А";Победитель;2027;2
-Разработка;Финалист;2027;1</pre>
-<p><span lang="en">Here two rows require three blanks. Enter 3 as the invoice quantity in Check rules. Review the stock breakdown before ordering blanks. When no quantity column is mapped, each row counts once.</span><span lang="ru">Здесь на две строки нужны три заготовки. Укажите 3 в поле количества по счёту в правилах. Сверьте сводку до закупки. Без столбца количества каждая строка считается одной единицей.</span></p>
-<h2><span lang="en">3. Get approval for the exact revision</span><span lang="ru">3. Согласуйте конкретную версию</span></h2>
-<p><span lang="en">Resolve flagged cells and export the corrected CSV. Share the proof link privately with the authorized reviewer, or print the approval sheet. Ask for the revision code with the reply. After edits, issue a fresh proof and check the new code before production.</span><span lang="ru">Исправьте отмеченные ячейки и сохраните CSV. Передайте ссылку только ответственному за согласование или распечатайте лист. Попросите вернуть код ревизии вместе с ответом. После изменений повторите согласование и перед производством сверьте новый код.</span></p>
-<a class="btn main" href="../index.html" data-local><span lang="en">Open roster preflight</span><span lang="ru">Проверить тираж</span><i data-icon="right" aria-hidden="true"></i></a>
+Разработка;Финалист;2027;1</pre><pre lang="de">Zeile 1;Zeile 2;Zeile 3;Menge
+&quot;Design; Team A&quot;;Sieger;2027;2
+Technik;Finalist;2027;1</pre><pre lang="es">Línea 1;Línea 2;Línea 3;Cantidad
+&quot;Diseño; Equipo A&quot;;Ganador;2027;2
+Ingeniería;Finalista;2027;1</pre><pre lang="ko">1행;2행;3행;수량
+&quot;디자인; A팀&quot;;우승;2027;2
+기술팀;결선 진출;2027;1</pre><pre lang="ja">1行目;2行目;3行目;数量
+&quot;デザイン; Aチーム&quot;;優勝;2027;2
+技術部;決勝進出;2027;1</pre><pre lang="zh">第1行;第2行;第3行;数量
+&quot;设计部; A组&quot;;冠军;2027;2
+工程部;入围决赛;2027;1</pre>
+<p><span lang="en">Here two rows require three blanks. Enter 3 as the invoice quantity in Check rules. Review the stock breakdown before ordering blanks. When no quantity column is mapped, each row counts once.</span><span lang="ru">Здесь на две строки нужны три заготовки. Укажите 3 в поле количества по счёту в правилах. Сверьте сводку до закупки. Без столбца количества каждая строка считается одной единицей.</span><span lang="de">Für diese zwei Zeilen werden drei Rohlinge benötigt. Tragen Sie unter „Prüfregeln“ als Rechnungsmenge 3 ein. Prüfen Sie die Aufschlüsselung, bevor Sie Rohlinge bestellen. Ohne zugeordnete Mengenspalte zählt jede Zeile einmal.</span><span lang="es">Estas dos filas requieren tres piezas base. En «Reglas», introduzca 3 como cantidad facturada. Revise el desglose antes de pedir las piezas. Si no se asigna una columna de cantidad, cada fila cuenta como una unidad.</span><span lang="ko">위 두 행에 필요한 명판은 총 3개입니다. 검사 규칙에서 청구 수량에 3을 입력하세요. 주문 전에 필요한 수량을 확인하세요. 수량 열을 지정하지 않으면 한 행을 한 개로 계산합니다.</span><span lang="ja">この2行ではプレートが計3枚必要です。「チェック条件」で請求数量に3を入力します。発注前に内訳を確認してください。数量列を割り当てない場合は1行につき1点として集計されます。</span><span lang="zh">示例中的两行共需 3 个坯件。请在“检查规则”中将发票数量填为 3。订购前请核对坯件明细。未匹配数量列时，每行按一件计算。</span></p>
+<h2><span lang="en">3. Get approval for the exact revision</span><span lang="ru">3. Согласуйте конкретную версию</span><span lang="de">3. Die richtige Version freigeben lassen</span><span lang="es">3. Solicite la aprobación de la versión exacta</span><span lang="ko">3. 정확한 버전으로 승인받기</span><span lang="ja">3. 対象の版を指定して承認を受ける</span><span lang="zh">3. 确认客户批准的是当前版本</span></h2>
+<p><span lang="en">Resolve flagged cells and export the corrected CSV. Share the proof link privately with the authorized reviewer, or print the approval sheet. Ask for the revision code with the reply. After edits, issue a fresh proof and check the new code before production.</span><span lang="ru">Исправьте отмеченные ячейки и сохраните CSV. Передайте ссылку только ответственному за согласование или распечатайте лист. Попросите вернуть код ревизии вместе с ответом. После изменений повторите согласование и перед производством сверьте новый код.</span><span lang="de">Korrigieren Sie markierte Zellen und exportieren Sie die bereinigte CSV-Datei. Senden Sie den Freigabelink vertraulich an die zuständige Person oder drucken Sie den Freigabebogen aus. Bitten Sie um den Versionscode in der Antwort. Erstellen Sie nach Änderungen eine neue Vorschau und prüfen Sie den neuen Code vor der Produktion.</span><span lang="es">Resuelva los avisos y exporte el CSV corregido. Comparta el enlace en privado con la persona autorizada o imprima la hoja de aprobación. Pida que incluya el código de versión en la respuesta. Tras cualquier cambio, genere una nueva prueba y compruebe el código nuevo antes de producir.</span><span lang="ko">표시된 셀을 수정한 후 CSV를 내보내세요. 지정된 검토자에게만 시안 링크를 보내거나 승인서를 인쇄하세요. 답변에 버전 코드를 포함해 달라고 요청하세요. 수정 후에는 새 시안을 보내고 제작 전에 새 코드를 확인하세요.</span><span lang="ja">指摘されたセルを修正し、CSVを書き出します。権限のある確認担当者だけにリンクを送るか、承認シートを印刷します。回答には版の確認コードを添えてもらいましょう。修正後は校正を再発行し、製作前に新しいコードを確認してください。</span><span lang="zh">修正标记的单元格并导出 CSV。单独向有权限的审核人发送校样链接，或打印确认单。请对方在回复中附上版本码。修改后须重新生成校样，并在生产前核对新版本码。</span></p>
+<a class="btn main" href="../index.html" data-local><span lang="en">Open roster preflight</span><span lang="ru">Проверить тираж</span><span lang="de">Zur Listenprüfung</span><span lang="es">Abrir la revisión de listas</span><span lang="ko">명단 검사 열기</span><span lang="ja">名簿チェックを開く</span><span lang="zh">打开名单预检</span><i data-icon="right" aria-hidden="true"></i></a>
 </article></main>
 <footer class="wrap bottom">
  <span>© 2026 Colibri Labs</span>
  <a href="../index.html" data-local>ProofRoster</a>
- <a href="../csv-roster-check/index.html" data-local><span lang="en">CSV guide</span><span lang="ru">Проверка CSV</span></a>
- <a href="../legal/index.html" data-local><span lang="en">Privacy &amp; terms</span><span lang="ru">Конфиденциальность и условия</span></a>
+ <a href="../csv-roster-check/index.html" data-local><span lang="en">CSV guide</span><span lang="ru">Проверка CSV</span><span lang="de">CSV-Hilfe</span><span lang="es">Guía CSV</span><span lang="ko">CSV 가이드</span><span lang="ja">CSVガイド</span><span lang="zh">CSV 指南</span></a>
+ <a href="../legal/index.html" data-local><span lang="en">Privacy &amp; terms</span><span lang="ru">Конфиденциальность и условия</span><span lang="de">Datenschutz und Nutzungsbedingungen</span><span lang="es">Privacidad y condiciones</span><span lang="ko">개인정보 처리방침 및 이용약관</span><span lang="ja">プライバシーと利用規約</span><span lang="zh">隐私与条款</span></a>
 </footer>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <div id="toast" role="status" hidden></div>
