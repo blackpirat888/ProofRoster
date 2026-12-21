@@ -1,129 +1,113 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://blackpirat888.github.io/ProofRoster/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/ru/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/de/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/zh/"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/ja/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/ko/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/ru/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/es/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/zh/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/" />
   </url>
   <url>
     <loc>https://blackpirat888.github.io/ProofRoster/ru/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/ru/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/de/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/zh/"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/ja/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/ko/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/ru/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/es/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/zh/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/" />
   </url>
   <url>
     <loc>https://blackpirat888.github.io/ProofRoster/de/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/ru/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/de/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/zh/"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/ja/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/ko/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/ru/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/es/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/zh/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/" />
   </url>
   <url>
     <loc>https://blackpirat888.github.io/ProofRoster/es/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/ru/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/de/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/zh/"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/ja/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/ko/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/ru/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/es/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/zh/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/" />
   </url>
   <url>
     <loc>https://blackpirat888.github.io/ProofRoster/zh/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/ru/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/de/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/zh/"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/ja/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/ko/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/ru/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/es/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/zh/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/" />
   </url>
   <url>
     <loc>https://blackpirat888.github.io/ProofRoster/ja/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/ru/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/de/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/zh/"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/ja/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/ko/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/ru/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/es/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/zh/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/" />
   </url>
   <url>
     <loc>https://blackpirat888.github.io/ProofRoster/ko/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/ru/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/de/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/zh/"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/ja/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/ko/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/ru/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/es/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/zh/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/" />
   </url>
   <url>
     <loc>https://blackpirat888.github.io/ProofRoster/csv-roster-check/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=ru"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=ja"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/?lang=ko"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/csv-roster-check/"/>
   </url>
   <url>
     <loc>https://blackpirat888.github.io/ProofRoster/legal/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/ProofRoster/legal/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/ProofRoster/legal/?lang=ru"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/ProofRoster/legal/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/ProofRoster/legal/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/ProofRoster/legal/?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/ProofRoster/legal/?lang=ja"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/ProofRoster/legal/?lang=ko"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/ProofRoster/legal/"/>
   </url>
 </urlset>
